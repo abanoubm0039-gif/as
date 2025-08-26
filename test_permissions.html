@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Permission Limits</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .pass { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .fail { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        button { margin: 5px; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+    <h1>اختبار حدود الصلاحيات - Permission Limits Test</h1>
+    
+    <div id="results"></div>
+    
+    <h2>إجراءات الاختبار:</h2>
+    <button class="btn-primary" onclick="createTestUser()">إنشاء مستخدم تجريبي</button>
+    <button class="btn-primary" onclick="testDoctorLimit()">اختبار حد الأطباء</button>
+    <button class="btn-primary" onclick="testPatientLimit()">اختبار حد المرضى</button>
+    <button class="btn-danger" onclick="clearTestData()">مسح البيانات التجريبية</button>
+    
+    <script>
+        const resultsDiv = document.getElementById('results');
+        
+        function addResult(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.innerHTML = `<strong>${new Date().toLocaleTimeString()}:</strong> ${message}`;
+            resultsDiv.appendChild(div);
+        }
+        
+        // Hash function (same as control panel)
+        async function hash(str) {
+            if (window.crypto?.subtle) {
+                const enc = new TextEncoder().encode(str);
+                const buf = await crypto.subtle.digest('SHA-256', enc);
+                return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+            } else {
+                let h=0; for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i); h|=0} return 'fallback_'+Math.abs(h)
+            }
+        }
+        
+        // Create a test user with limited permissions
+        async function createTestUser() {
+            const testUser = {
+                id: 'test_user_limited',
+                email: 'test@limited.com',
+                passwordHash: await hash('test123'),
+                role: 'user',
+                active: true,
+                createdAt: new Date().toISOString(),
+                permissions: {
+                    limits: {
+                        maxDoctors: 2,    // Limited to 2 doctors
+                        maxPatients: 3,   // Limited to 3 patients
+                        maxAppointments: 5,
+                        maxInvoices: 4,
+                        maxDrugs: 6,
+                        maxDataSize: 100
+                    },
+                    features: {
+                        canExportData: true,
+                        canUseReports: true,
+                        canManageUsers: false,
+                        canAccessAI: true,
+                        canModifySettings: false,
+                        canViewFinancials: true,
+                        canDeleteData: false,
+                        canBackupRestore: false
+                    },
+                    timeRestrictions: {
+                        expiryDate: null,
+                        allowedHoursFrom: '08:00',
+                        allowedHoursTo: '18:00'
+                    }
+                }
+            };
+            
+            // Store test user
+            const users = JSON.parse(localStorage.getItem('clinic_users') || '[]');
+            const existingIndex = users.findIndex(u => u.id === testUser.id);
+            if (existingIndex >= 0) {
+                users[existingIndex] = testUser;
+            } else {
+                users.push(testUser);
+            }
+            localStorage.setItem('clinic_users', JSON.stringify(users));
+            
+            // Set as current user
+            localStorage.setItem('currentUserId', testUser.id);
+            
+            addResult('✅ تم إنشاء مستخدم تجريبي بحدود: 2 أطباء، 3 مرضى', 'pass');
+            
+            // Initialize permission system
+            if (window.PermissionManager) {
+                window.testPermissionManager = new PermissionManager();
+                addResult('✅ تم تفعيل نظام الصلاحيات للمستخدم التجريبي', 'pass');
+            }
+        }
+        
+        // Test doctor limit
+        async function testDoctorLimit() {
+            if (!window.testPermissionManager) {
+                addResult('❌ يجب إنشاء مستخدم تجريبي أولاً', 'fail');
+                return;
+            }
+            
+            // Create test doctor data
+            const testDoctors = [
+                { id: 1, name: 'د. أحمد محمد', spec: 'باطنة' },
+                { id: 2, name: 'د. فاطمة علي', spec: 'أطفال' },
+                { id: 3, name: 'د. محمود حسن', spec: 'جراحة' }  // This should exceed limit
+            ];
+            
+            // Store existing doctors
+            let existingData = JSON.parse(localStorage.getItem('clinic-demo-v1') || '{}');
+            existingData.doctors = testDoctors.slice(0, 2); // Add 2 doctors first
+            localStorage.setItem('clinic-demo-v1', JSON.stringify(existingData));
+            
+            // Test adding 1st and 2nd doctor (should pass)
+            let check1 = window.testPermissionManager.canAddMore('doctors');
+            addResult(`1st Doctor - المسموح: ${check1.allowed}, الحالي: ${check1.current}, الحد: ${check1.limit}`, 
+                     check1.allowed ? 'pass' : 'fail');
+            
+            // Now add the 3rd doctor to reach limit
+            existingData.doctors = testDoctors;
+            localStorage.setItem('clinic-demo-v1', JSON.stringify(existingData));
+            
+            // Test adding 3rd doctor (should fail)
+            let check2 = window.testPermissionManager.canAddMore('doctors');
+            addResult(`3rd Doctor - المسموح: ${check2.allowed}, الحالي: ${check2.current}, الحد: ${check2.limit}`, 
+                     !check2.allowed ? 'pass' : 'fail');
+            
+            if (!check2.allowed) {
+                addResult(`✅ نجح اختبار حد الأطباء - الرسالة: ${check2.message}`, 'pass');
+            } else {
+                addResult('❌ فشل اختبار حد الأطباء - لم يتم منع الإضافة', 'fail');
+            }
+        }
+        
+        // Test patient limit
+        async function testPatientLimit() {
+            if (!window.testPermissionManager) {
+                addResult('❌ يجب إنشاء مستخدم تجريبي أولاً', 'fail');
+                return;
+            }
+            
+            // Create test patient data (4 patients - should exceed limit of 3)
+            const testPatients = [
+                { id: 1, name: 'أحمد محمد', phone: '01000000001' },
+                { id: 2, name: 'فاطمة علي', phone: '01000000002' },
+                { id: 3, name: 'محمود حسن', phone: '01000000003' },
+                { id: 4, name: 'عائشة أحمد', phone: '01000000004' }  // This should exceed limit
+            ];
+            
+            // Store existing patients
+            let existingData = JSON.parse(localStorage.getItem('clinic-demo-v1') || '{}');
+            existingData.patients = testPatients.slice(0, 3); // Add 3 patients first (at limit)
+            localStorage.setItem('clinic-demo-v1', JSON.stringify(existingData));
+            
+            // Test adding 4th patient (should fail)
+            let check = window.testPermissionManager.canAddMore('patients');
+            addResult(`4th Patient - المسموح: ${check.allowed}, الحالي: ${check.current}, الحد: ${check.limit}`, 
+                     !check.allowed ? 'pass' : 'fail');
+            
+            if (!check.allowed) {
+                addResult(`✅ نجح اختبار حد المرضى - الرسالة: ${check.message}`, 'pass');
+            } else {
+                addResult('❌ فشل اختبار حد المرضى - لم يتم منع الإضافة', 'fail');
+            }
+        }
+        
+        // Clear test data
+        function clearTestData() {
+            // Remove test user
+            const users = JSON.parse(localStorage.getItem('clinic_users') || '[]');
+            const filteredUsers = users.filter(u => u.id !== 'test_user_limited');
+            localStorage.setItem('clinic_users', JSON.stringify(filteredUsers));
+            
+            // Clear test data
+            localStorage.removeItem('currentUserId');
+            let data = JSON.parse(localStorage.getItem('clinic-demo-v1') || '{}');
+            data.doctors = [];
+            data.patients = [];
+            localStorage.setItem('clinic-demo-v1', JSON.stringify(data));
+            
+            addResult('🗑️ تم مسح جميع البيانات التجريبية', 'info');
+            
+            // Clear results
+            setTimeout(() => {
+                resultsDiv.innerHTML = '';
+            }, 2000);
+        }
+        
+        // Load permission manager
+        function loadPermissionManager() {
+            const script = document.createElement('script');
+            script.src = 'permissions.js';
+            script.onload = () => {
+                addResult('✅ تم تحميل نظام إدارة الصلاحيات', 'pass');
+            };
+            script.onerror = () => {
+                addResult('❌ فشل في تحميل نظام إدارة الصلاحيات', 'fail');
+            };
+            document.head.appendChild(script);
+        }
+        
+        // Initialize
+        window.onload = () => {
+            addResult('🚀 بدء اختبار نظام الصلاحيات', 'info');
+            loadPermissionManager();
+        };
+    </script>
+</body>
+</html>

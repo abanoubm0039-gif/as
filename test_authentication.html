@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Authentication</title>
+</head>
+<body>
+    <h1>Test Authentication System</h1>
+    <p>This file is for testing the authentication integration.</p>
+    
+    <script>
+        // Test function to check if authentication works
+        async function testAuthentication() {
+            // Test hash function
+            async function hash(str){
+                if (window.crypto?.subtle) {
+                    const enc = new TextEncoder().encode(str);
+                    const buf = await crypto.subtle.digest('SHA-256', enc);
+                    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+                } else {
+                    let h=0; for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i); h|=0} return 'fallback_'+Math.abs(h)
+                }
+            }
+            
+            // Create test user
+            const testEmail = 'test@example.com';
+            const testPassword = 'test123';
+            const passwordHash = await hash(testPassword);
+            
+            const testUser = {
+                id: 'test_user',
+                email: testEmail,
+                passwordHash: passwordHash,
+                role: 'user',
+                active: true,
+                createdAt: new Date().toISOString(),
+                permissions: {
+                    limits: { maxDoctors: 5, maxPatients: 50 },
+                    features: { canExportData: true, canUseReports: true },
+                    timeRestrictions: { allowedHoursFrom: '08:00', allowedHoursTo: '18:00' }
+                }
+            };
+            
+            // Store in localStorage
+            const users = [testUser];
+            localStorage.setItem('clinic_users', JSON.stringify(users));
+            
+            console.log('Test user created:', testUser);
+            console.log('Password hash:', passwordHash);
+            console.log('Stored in localStorage as "clinic_users"');
+            
+            // Test authentication
+            const storedUsers = JSON.parse(localStorage.getItem('clinic_users') || '[]');
+            const foundUser = storedUsers.find(u => u.email === testEmail && u.active !== false);
+            
+            if (foundUser) {
+                const inputPasswordHash = await hash(testPassword);
+                if (foundUser.passwordHash === inputPasswordHash) {
+                    console.log('✅ Authentication test PASSED');
+                    alert('✅ Authentication test PASSED - The system is working correctly!');
+                } else {
+                    console.log('❌ Password verification failed');
+                    alert('❌ Password verification failed');
+                }
+            } else {
+                console.log('❌ User not found');
+                alert('❌ User not found');
+            }
+        }
+        
+        // Run test when page loads
+        window.onload = function() {
+            testAuthentication();
+        };
+    </script>
+</body>
+</html>

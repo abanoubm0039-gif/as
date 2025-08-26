@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>لوحة إدارة العيادة</title>
+  <style>
+    :root{
+      --bg:#0f172a;           /* slate-900 */
+      --surface:#111827;      /* gray-900 */
+      --muted:#1f2937;        /* gray-800 */
+      --text:#e5e7eb;         /* gray-200 */
+      --text-dim:#9ca3af;     /* gray-400 */
+      --primary:#22d3ee;      /* cyan-400 */
+      --primary-600:#0891b2;  /* cyan-700 */
+      --primary-800:#155e75;  /* cyan-800 */
+      --accent:#a78bfa;       /* violet-400 */
+      --accent-600:#8b5cf6;   /* violet-500 */
+      --success:#22c55e;      /* green-500 */
+      --success-600:#16a34a;  /* green-600 */
+      --danger:#ef4444;       /* red-500 */
+      --danger-600:#dc2626;   /* red-600 */
+      --warn:#f59e0b;         /* amber-500 */
+      --warn-600:#d97706;     /* amber-600 */
+      --card:#0b1220;         /* custom dark card */
+      --card-hover:#1e293b;   /* slate-800 */
+      --border:#334155;       /* slate-700 */
+      --border-light:#475569; /* slate-600 */
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --shadow-lg:0 25px 50px rgba(0,0,0,.5);
+      --shadow-xl:0 35px 60px rgba(0,0,0,.6);
+      --gradient-primary:linear-gradient(135deg, var(--primary), var(--accent));
+      --gradient-success:linear-gradient(135deg, var(--success), var(--success-600));
+      --gradient-danger:linear-gradient(135deg, var(--danger), var(--danger-600));
+      --gradient-warn:linear-gradient(135deg, var(--warn), var(--warn-600));
+      --blur-backdrop:blur(20px);
+      --sidebar-bg:rgba(17, 24, 39, 0.95);
+      --sidebar-border:rgba(34, 211, 238, 0.2);
+      --sidebar-head-bg:linear-gradient(135deg, rgba(34, 211, 238, 0.1), rgba(167, 139, 250, 0.1));
+      --topbar-bg:rgba(17, 24, 39, 0.95);
+      --main-bg:linear-gradient(135deg, rgba(15, 23, 42, 0.5), rgba(30, 41, 59, 0.3));
+      --card-bg:rgba(255, 255, 255, 0.05);
+      --button-hover-bg:rgba(34, 211, 238, 0.1);
+      --nav-hover-bg:rgba(34, 211, 238, 0.1);
+      --search-bg:rgba(255, 255, 255, 0.05);
+      --input-bg:rgba(255, 255, 255, 0.05);
+      --modal-bg:rgba(17, 24, 39, 0.95);
+      --toast-bg:rgba(17, 24, 39, 0.95);
+      --login-bg:linear-gradient(135deg, var(--bg), rgba(30, 41, 59, 0.8));
+      --scrollbar-track:rgba(255, 255, 255, 0.02);
+      --scrollbar-thumb:rgba(34, 211, 238, 0.3);
+      --ai-bg:rgba(17, 24, 39, 0.95);
+      --ai-button-bg:rgba(34, 211, 238, 0.9);
+      --ai-message-bg:rgba(255, 255, 255, 0.05);
+      --ai-user-message-bg:rgba(34, 211, 238, 0.1);
+      --ai-border:rgba(34, 211, 238, 0.2);
+    }
+    /* Light mode */
+    .light{
+      --bg:#f8fafc;
+      --surface:rgba(255, 255, 255, 0.95);
+      --muted:rgba(241, 245, 249, 0.8);
+      --text:#0f172a;
+      --text-dim:#475569;
+      --primary:#06b6d4;
+      --primary-600:#0e7490;
+      --primary-800:#155e75;
+      --accent:#7c3aed;
+      --accent-600:#6d28d9;
+      --success:#16a34a;
+      --success-600:#15803d;
+      --danger:#dc2626;
+      --danger-600:#b91c1c;
+      --warn:#d97706;
+      --warn-600:#b45309;
+      --card:rgba(255, 255, 255, 0.8);
+      --card-hover:#f8fafc;
+      --border:rgba(226, 232, 240, 0.6);
+      --border-light:#cbd5e1;
+      --shadow:0 10px 30px rgba(2,6,23,.08);
+      --shadow-lg:0 25px 50px rgba(2,6,23,.12);
+      --shadow-xl:0 35px 60px rgba(2,6,23,.15);
+      --gradient-primary:linear-gradient(135deg, var(--primary), var(--accent));
+      --gradient-success:linear-gradient(135deg, var(--success), var(--success-600));
+      --gradient-danger:linear-gradient(135deg, var(--danger), var(--danger-600));
+      --gradient-warn:linear-gradient(135deg, var(--warn), var(--warn-600));
+      --blur-backdrop:blur(20px);
+      --sidebar-bg:rgba(255, 255, 255, 0.95);
+      --sidebar-border:rgba(6, 182, 212, 0.2);
+      --sidebar-head-bg:linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(124, 58, 237, 0.1));
+      --topbar-bg:rgba(255, 255, 255, 0.95);
+      --main-bg:linear-gradient(135deg, rgba(248, 250, 252, 0.8), rgba(241, 245, 249, 0.6));
+      --card-bg:rgba(255, 255, 255, 0.8);
+      --button-hover-bg:rgba(6, 182, 212, 0.1);
+      --nav-hover-bg:rgba(6, 182, 212, 0.1);
+      --search-bg:rgba(0, 0, 0, 0.05);
+      --input-bg:rgba(0, 0, 0, 0.05);
+      --modal-bg:rgba(255, 255, 255, 0.95);
+      --toast-bg:rgba(255, 255, 255, 0.95);
+      --login-bg:linear-gradient(135deg, var(--bg), rgba(241, 245, 249, 0.8));
+      --scrollbar-track:rgba(0, 0, 0, 0.02);
+      --scrollbar-thumb:rgba(6, 182, 212, 0.3);
+      --ai-bg:rgba(255, 255, 255, 0.95);
+      --ai-button-bg:rgba(6, 182, 212, 0.9);
+      --ai-message-bg:rgba(0, 0, 0, 0.05);
+      --ai-user-message-bg:rgba(6, 182, 212, 0.1);
+      --ai-border:rgba(6, 182, 212, 0.2);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font:15px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Tahoma, Arial;
+      overflow-x:hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar{
+      width:8px;
+      height:8px;
+    }
+    ::-webkit-scrollbar-track{
+      background:var(--scrollbar-track);
+      border-radius:10px;
+    }
+    ::-webkit-scrollbar-thumb{
+      background:var(--scrollbar-thumb);
+      border-radius:10px;
+      transition:all 0.3s ease;
+    }
+    ::-webkit-scrollbar-thumb:hover{
+      background:var(--primary);
+    }
+    ::-webkit-scrollbar-corner{
+      background:transparent;
+    }
+
+    /* Global Transitions and Animations */
+    *{
+      transition:color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    
+    /* Enhanced Focus States */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible{
+      outline:2px solid var(--primary);
+      outline-offset:2px;
+    }
+
+    /* Loading Animation */
+    @keyframes pulse{
+      0%, 100%{
+        opacity:1;
+      }
+      50%{
+        opacity:0.5;
+      }
+    }
+    
+    /* Floating Animation for Cards */
+    @keyframes float{
+      0%, 100%{
+        transform:translateY(0px);
+      }
+      50%{
+        transform:translateY(-2px);
+      }
+    }
+
+    .app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+    @media (max-width: 1024px){.app{grid-template-columns:1fr}}
+
+    /* Sidebar */
+    .sidebar{
+      position:sticky;
+      top:0;
+      align-self:start;
+      height:100vh;
+      background:var(--sidebar-bg);
+      backdrop-filter:var(--blur-backdrop);
+      border-inline-end:1px solid var(--sidebar-border);
+      box-shadow:8px 0 32px rgba(0, 0, 0, 0.3);
+      z-index:5;
+      transition:all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar.hidden{
+      transform:translateX(-100%);
+    }
+    .sidebar .head{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:20px 18px;
+      border-bottom:1px solid var(--sidebar-border);
+      background:var(--sidebar-head-bg);
+    }
+    .logo{
+      width:40px;
+      height:40px;
+      border-radius:12px;
+      background:var(--gradient-primary);
+      display:grid;
+      place-items:center;
+      color:#fff;
+      font-weight:800;
+      font-size:16px;
+      box-shadow:0 8px 16px rgba(34,211,238,.3);
+      transition:all 0.3s ease;
+    }
+    .logo:hover{
+      transform:scale(1.05);
+      box-shadow:0 12px 24px rgba(34,211,238,.4);
+    }
+    .title{
+      font-weight:800;
+      letter-spacing:.5px;
+      color:var(--primary);
+    }
+    .nav{
+      padding:16px;
+    }
+    .nav button{
+      width:100%;
+      display:flex;
+      align-items:center;
+      gap:14px;
+      padding:14px 16px;
+      margin:4px 0;
+      background:transparent;
+      border:1px solid transparent;
+      border-radius:14px;
+      color:var(--text);
+      cursor:pointer;
+      transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-size:14px;
+      font-weight:500;
+      position:relative;
+      overflow:hidden;
+    }
+    .nav button::before{
+      content:'';
+      position:absolute;
+      left:0;
+      top:0;
+      width:0;
+      height:100%;
+      background:var(--gradient-primary);
+      transition:width 0.3s ease;
+      z-index:-1;
+    }
+    .nav button:hover{
+      background:var(--nav-hover-bg);
+      color:var(--primary);
+      transform:translateX(4px);
+    }
+    .nav button:hover::before{
+      width:4px;
+    }
+    .nav button.active{
+      background:var(--gradient-primary);
+      border-color:rgba(34,211,238,.35);
+      color:white;
+      box-shadow:0 8px 24px rgba(34,211,238,.4);
+      transform:translateX(6px);
+    }
+    .nav button.active::before{
+      width:100%;
+    }
+    .nav svg{
+      width:18px;
+      height:18px;
+    }
+
+    /* Topbar */
+    .topbar{
+      position:sticky;
+      top:0;
+      z-index:4;
+      background:var(--topbar-bg);
+      backdrop-filter:var(--blur-backdrop);
+      border-bottom:1px solid var(--sidebar-border);
+      display:flex;
+      align-items:center;
+      gap:16px;
+      padding:12px 20px;
+      box-shadow:0 4px 24px rgba(0, 0, 0, 0.15);
+    }
+    .burger{
+      display:none;
+    }
+    @media (max-width:1024px){
+      .sidebar{
+        position:fixed;
+        inset:0 20% 0 0;
+        transform:translateX(-100%);
+        transition:transform .4s cubic-bezier(0.4, 0, 0.2, 1);
+        backdrop-filter:blur(20px);
+        background:var(--sidebar-bg);
+        z-index:100;
+        width:80vw;
+        max-width:320px;
+      }
+      .sidebar.hidden{
+        transform:translateX(-100%);
+      }
+      .sidebar:not(.hidden){
+        transform:translateX(0);
+        box-shadow:16px 0 48px rgba(0, 0, 0, 0.5);
+      }
+      .burger{
+        display:inline-flex;
+      }
+      body.menu-open{
+        overflow:hidden;
+      }
+      body.menu-open::after{
+        content:'';
+        position:fixed;
+        inset:0;
+        background:rgba(0, 0, 0, 0.6);
+        backdrop-filter:blur(4px);
+        z-index:90;
+      }
+      .app{
+        grid-template-columns:1fr;
+      }
+    }
+
+    .search{
+      flex:1;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      background:var(--search-bg);
+      border:1px solid var(--sidebar-border);
+      padding:10px 14px;
+      border-radius:16px;
+      backdrop-filter:blur(10px);
+      transition:all 0.3s ease;
+    }
+    .search:focus-within{
+      border-color:var(--primary);
+      box-shadow:0 0 0 3px rgba(34, 211, 238, 0.1);
+    }
+    .search input{
+      all:unset;
+      flex:1;
+      color:var(--text);
+      direction:rtl;
+    }
+    .search input::placeholder{
+      color:var(--text-dim);
+    }
+    .toolbar{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .btn{
+      border:1px solid var(--sidebar-border);
+      background:var(--search-bg);
+      padding:10px 16px;
+      border-radius:14px;
+      color:var(--text);
+      cursor:pointer;
+      transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-weight:500;
+      backdrop-filter:blur(10px);
+      position:relative;
+      overflow:hidden;
+    }
+    .btn::before{
+      content:'';
+      position:absolute;
+      top:0;
+      left:-100%;
+      width:100%;
+      height:100%;
+      background:linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      transition:left 0.6s ease;
+    }
+    .btn:hover{
+      border-color:var(--primary);
+      box-shadow:0 8px 25px rgba(34,211,238,.25);
+      transform:translateY(-2px);
+      background:var(--button-hover-bg);
+    }
+    .btn:hover::before{
+      left:100%;
+    }
+    .btn.primary{
+      background:var(--gradient-primary);
+      border:none;
+      color:#fff;
+      box-shadow:0 8px 20px rgba(34,211,238,.3);
+    }
+    .btn.primary:hover{
+      box-shadow:0 12px 30px rgba(34,211,238,.4);
+      transform:translateY(-3px);
+    }
+
+    /* Main content */
+    main{
+      padding:24px;
+      background:var(--main-bg);
+      min-height:calc(100vh - 70px);
+    }
+    .grid{
+      display:grid;
+      gap:20px;
+    }
+    .cards{
+      grid-template-columns:repeat(4,1fr);
+    }
+    @media (max-width:1200px){
+      .cards{
+        grid-template-columns:repeat(2,1fr);
+      }
+    }
+    @media (max-width:640px){
+      .cards{
+        grid-template-columns:1fr;
+      }
+    }
+    .card{
+      background:var(--card-bg);
+      backdrop-filter:var(--blur-backdrop);
+      border:1px solid var(--sidebar-border);
+      border-radius:20px;
+      box-shadow:0 8px 32px rgba(0, 0, 0, 0.2);
+      padding:20px;
+      transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position:relative;
+      overflow:hidden;
+    }
+    .card::before{
+      content:'';
+      position:absolute;
+      top:0;
+      left:0;
+      right:0;
+      height:2px;
+      background:var(--gradient-primary);
+      opacity:0;
+      transition:opacity 0.3s ease;
+    }
+    .card:hover{
+      transform:translateY(-4px);
+      box-shadow:0 16px 48px rgba(0, 0, 0, 0.3);
+      border-color:var(--primary);
+    }
+    .card:hover::before{
+      opacity:1;
+    }
+    .card h3{
+      margin:0 0 12px 0;
+      font-size:16px;
+      font-weight:600;
+      color:var(--primary);
+    }
+    .kpi{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .kpi .num{
+      font-size:32px;
+      font-weight:800;
+      background:var(--gradient-primary);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+    .muted{
+      color:var(--text-dim);
+    }
+
+    /* Tables */
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:16px;
+    }
+    th, td{
+      padding:16px 12px;
+      border-bottom:1px solid rgba(34, 211, 238, 0.1);
+      text-align:start;
+    }
+    tr{
+      transition:all 0.2s ease;
+    }
+    tr:hover{
+      background:rgba(34,211,238,.08);
+      transform:scale(1.005);
+    }
+    thead th{
+      font-size:13px;
+      color:var(--primary);
+      font-weight:600;
+      background:rgba(34, 211, 238, 0.05);
+      text-transform:uppercase;
+      letter-spacing:0.5px;
+    }
+    tbody tr:nth-child(even){
+      background:rgba(255, 255, 255, 0.02);
+    }
+
+    /* Tags & Badges */
+    .tag{
+      padding:6px 12px;
+      border-radius:20px;
+      font-size:12px;
+      border:1px solid rgba(34, 211, 238, 0.2);
+      font-weight:500;
+      display:inline-flex;
+      align-items:center;
+      backdrop-filter:blur(10px);
+    }
+    .tag.success{
+      background:rgba(34,197,94,.15);
+      border-color:rgba(34,197,94,.4);
+      color:rgb(34,197,94);
+    }
+    .tag.warn{
+      background:rgba(245,158,11,.15);
+      border-color:rgba(245,158,11,.4);
+      color:rgb(245,158,11);
+    }
+    .tag.danger{
+      background:rgba(239,68,68,.15);
+      border-color:rgba(239,68,68,.4);
+      color:rgb(239,68,68);
+    }
+
+    /* Sections routing */
+    .section{
+      display:none;
+      animation:fadeSlideIn .4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .section.active{
+      display:block;
+    }
+    @keyframes fadeSlideIn{
+      from{
+        opacity:0;
+        transform:translateY(20px) scale(0.98);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0) scale(1);
+      }
+    }
+
+    /* Modal */
+    .modal-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(0, 0, 0, 0.7);
+      backdrop-filter:blur(8px);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      z-index:50;
+      animation:fadeIn 0.3s ease;
+    }
+    .modal{
+      width:min(600px,100%);
+      background:var(--modal-bg);
+      backdrop-filter:var(--blur-backdrop);
+      border:1px solid var(--sidebar-border);
+      border-radius:24px;
+      box-shadow:0 25px 60px rgba(0, 0, 0, 0.5);
+      padding:24px;
+      position:relative;
+      animation:modalSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .modal::before{
+      content:'';
+      position:absolute;
+      top:0;
+      left:0;
+      right:0;
+      height:3px;
+      background:var(--gradient-primary);
+      border-radius:24px 24px 0 0;
+    }
+    .modal h3{
+      margin:0 0 20px;
+      color:var(--primary);
+      font-size:20px;
+      font-weight:700;
+    }
+    .modal .actions{
+      display:flex;
+      gap:12px;
+      justify-content:flex-start;
+      margin-top:24px;
+    }
+    .modal-backdrop.show{
+      display:flex;
+    }
+    @keyframes fadeIn{
+      from{opacity:0}
+      to{opacity:1}
+    }
+    @keyframes modalSlideIn{
+      from{
+        opacity:0;
+        transform:scale(0.9) translateY(-20px);
+      }
+      to{
+        opacity:1;
+        transform:scale(1) translateY(0);
+      }
+    }
+    .input{
+      width:100%;
+      padding:14px 16px;
+      border:1px solid var(--sidebar-border);
+      border-radius:16px;
+      background:var(--input-bg);
+      color:var(--text);
+      transition:all 0.3s ease;
+      backdrop-filter:blur(10px);
+      font-size:14px;
+    }
+    .input:focus{
+      outline:none;
+      border-color:var(--primary);
+      box-shadow:0 0 0 3px rgba(34, 211, 238, 0.1);
+      background:var(--card-bg);
+    }
+    .input::placeholder{
+      color:var(--text-dim);
+    }
+
+    /* Toast */
+    .toast{
+      position:fixed;
+      bottom:24px;
+      left:24px;
+      right:auto;
+      padding:16px 20px;
+      background:var(--toast-bg);
+      backdrop-filter:var(--blur-backdrop);
+      color:var(--text);
+      border:1px solid var(--sidebar-border);
+      border-radius:16px;
+      box-shadow:0 12px 40px rgba(0, 0, 0, 0.4);
+      opacity:0;
+      transform:translateY(20px) scale(0.9);
+      transition:all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index:60;
+      max-width:400px;
+      font-weight:500;
+    }
+    .toast.show{
+      opacity:1;
+      transform:translateY(0) scale(1);
+    }
+    .toast::before{
+      content:'';
+      position:absolute;
+      top:0;
+      left:0;
+      right:0;
+      height:3px;
+      background:var(--gradient-primary);
+      border-radius:16px 16px 0 0;
+    }
+
+    /* Login screen (optional) */
+    .login-wrap{
+      min-height:100vh;
+      display:none;
+      place-items:center;
+      padding:24px;
+      background:var(--login-bg);
+      position:relative;
+    }
+    .login-wrap::before{
+      content:'';
+      position:absolute;
+      inset:0;
+      background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" patternUnits="userSpaceOnUse" width="100" height="100"><circle cx="50" cy="50" r="1" fill="%2322d3ee" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+      pointer-events:none;
+    }
+    .login-card{
+      width:min(450px,100%);
+      background:var(--modal-bg);
+      backdrop-filter:var(--blur-backdrop);
+      border:1px solid var(--sidebar-border);
+      border-radius:24px;
+      box-shadow:0 25px 60px rgba(0, 0, 0, 0.5);
+      padding:32px;
+      position:relative;
+      animation:fadeSlideIn 0.6s ease;
+    }
+    .login-card::before{
+      content:'';
+      position:absolute;
+      top:0;
+      left:0;
+      right:0;
+      height:3px;
+      background:var(--gradient-primary);
+      border-radius:24px 24px 0 0;
+    }
+    .login-card h2{
+      margin:0 0 12px;
+      color:var(--primary);
+      font-size:24px;
+      font-weight:700;
+    }
+    .hint{
+      font-size:13px;
+      color:var(--text-dim);
+      line-height:1.5;
+    }
+
+    /* AI Chat Styles */
+    .ai-chat-button{
+      position:fixed;
+      bottom:24px;
+      right:24px;
+      background:var(--ai-button-bg);
+      color:white;
+      border:none;
+      border-radius:50px;
+      padding:16px 24px;
+      cursor:pointer;
+      box-shadow:0 8px 25px rgba(34, 211, 238, 0.4);
+      backdrop-filter:blur(10px);
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-weight:600;
+      font-size:14px;
+      transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index:1000;
+      animation:aiPulse 2s infinite;
+    }
+    .ai-chat-button:hover{
+      transform:translateY(-3px) scale(1.05);
+      box-shadow:0 12px 35px rgba(34, 211, 238, 0.5);
+    }
+    .ai-chat-button .ai-icon{
+      font-size:20px;
+      animation:aiRotate 3s ease-in-out infinite;
+    }
+    @keyframes aiPulse{
+      0%, 100%{ box-shadow:0 8px 25px rgba(34, 211, 238, 0.4); }
+      50%{ box-shadow:0 8px 25px rgba(34, 211, 238, 0.6), 0 0 0 8px rgba(34, 211, 238, 0.1); }
+    }
+    @keyframes aiRotate{
+      0%, 100%{ transform:rotate(0deg); }
+      25%{ transform:rotate(-5deg); }
+      75%{ transform:rotate(5deg); }
+    }
+
+    .ai-chat-modal{
+      position:fixed;
+      bottom:100px;
+      right:24px;
+      width:min(420px, calc(100vw - 48px));
+      height:600px;
+      background:var(--ai-bg);
+      backdrop-filter:var(--blur-backdrop);
+      border:1px solid var(--ai-border);
+      border-radius:24px;
+      box-shadow:0 25px 60px rgba(0, 0, 0, 0.3);
+      display:none;
+      flex-direction:column;
+      z-index:999;
+      animation:aiModalSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow:hidden;
+    }
+    .ai-chat-modal.show{
+      display:flex;
+    }
+    @keyframes aiModalSlideIn{
+      from{
+        opacity:0;
+        transform:translateY(20px) scale(0.95);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0) scale(1);
+      }
+    }
+
+    .ai-chat-header{
+      padding:20px;
+      border-bottom:1px solid var(--ai-border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      background:var(--sidebar-head-bg);
+    }
+    .ai-chat-title{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .ai-avatar{
+      width:40px;
+      height:40px;
+      background:var(--gradient-primary);
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:18px;
+      animation:aiAvatarGlow 2s ease-in-out infinite;
+    }
+    @keyframes aiAvatarGlow{
+      0%, 100%{ box-shadow:0 0 0 0 rgba(34, 211, 238, 0.4); }
+      50%{ box-shadow:0 0 0 8px rgba(34, 211, 238, 0.1); }
+    }
+    .ai-chat-title h3{
+      margin:0;
+      font-size:16px;
+      color:var(--primary);
+    }
+    .ai-status{
+      margin:0;
+      font-size:12px;
+      color:var(--text-dim);
+    }
+    .ai-close-btn{
+      background:transparent;
+      border:1px solid var(--ai-border);
+      color:var(--text-dim);
+      width:32px;
+      height:32px;
+      border-radius:50%;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      transition:all 0.2s ease;
+    }
+    .ai-close-btn:hover{
+      background:var(--ai-message-bg);
+      color:var(--text);
+    }
+
+    .ai-chat-messages{
+      flex:1;
+      padding:16px;
+      overflow-y:auto;
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+    }
+    .ai-message{
+      display:flex;
+      gap:12px;
+      animation:aiMessageSlideIn 0.3s ease;
+    }
+    @keyframes aiMessageSlideIn{
+      from{
+        opacity:0;
+        transform:translateY(10px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+    .ai-message.ai-user{
+      flex-direction:row-reverse;
+    }
+    .ai-message-avatar{
+      width:32px;
+      height:32px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:14px;
+      flex-shrink:0;
+    }
+    .ai-assistant .ai-message-avatar{
+      background:var(--gradient-primary);
+    }
+    .ai-user .ai-message-avatar{
+      background:var(--gradient-success);
+    }
+    .ai-message-content{
+      background:var(--ai-message-bg);
+      padding:12px 16px;
+      border-radius:16px;
+      max-width:85%;
+      line-height:1.5;
+    }
+    .ai-user .ai-message-content{
+      background:var(--ai-user-message-bg);
+      border-radius:16px 4px 16px 16px;
+    }
+    .ai-assistant .ai-message-content{
+      border-radius:4px 16px 16px 16px;
+    }
+    .ai-message-content p{
+      margin:0 0 8px 0;
+    }
+    .ai-message-content p:last-child{
+      margin:0;
+    }
+    .ai-message-content ul{
+      margin:8px 0;
+      padding-right:16px;
+    }
+    .ai-typing{
+      display:flex;
+      gap:4px;
+      padding:8px 0;
+    }
+    .ai-typing-dot{
+      width:8px;
+      height:8px;
+      background:var(--primary);
+      border-radius:50%;
+      animation:aiTyping 1.4s infinite;
+    }
+    .ai-typing-dot:nth-child(2){ animation-delay:0.2s; }
+    .ai-typing-dot:nth-child(3){ animation-delay:0.4s; }
+    @keyframes aiTyping{
+      0%, 60%, 100%{ transform:translateY(0); opacity:0.4; }
+      30%{ transform:translateY(-10px); opacity:1; }
+    }
+
+    .ai-chat-input-area{
+      border-top:1px solid var(--ai-border);
+      padding:16px;
+    }
+    .ai-input-container{
+      display:flex;
+      gap:8px;
+      margin-bottom:12px;
+    }
+    .ai-input-container input{
+      flex:1;
+      padding:12px 16px;
+      border:1px solid var(--ai-border);
+      border-radius:20px;
+      background:var(--ai-message-bg);
+      color:var(--text);
+      outline:none;
+      transition:all 0.2s ease;
+    }
+    .ai-input-container input:focus{
+      border-color:var(--primary);
+      box-shadow:0 0 0 3px rgba(34, 211, 238, 0.1);
+    }
+    .ai-send-btn{
+      width:40px;
+      height:40px;
+      background:var(--primary);
+      border:none;
+      border-radius:50%;
+      color:white;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      transition:all 0.2s ease;
+    }
+    .ai-send-btn:hover{
+      background:var(--primary-600);
+      transform:scale(1.1);
+    }
+    .ai-send-btn:disabled{
+      opacity:0.5;
+      cursor:not-allowed;
+      transform:none;
+    }
+
+    .ai-quick-questions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+    }
+    .ai-quick-btn{
+      background:var(--ai-message-bg);
+      border:1px solid var(--ai-border);
+      color:var(--text-dim);
+      padding:6px 12px;
+      border-radius:16px;
+      font-size:12px;
+      cursor:pointer;
+      transition:all 0.2s ease;
+    }
+    .ai-quick-btn:hover{
+      background:var(--ai-user-message-bg);
+      color:var(--primary);
+      border-color:var(--primary);
+    }
+
+    @media (max-width: 480px){
+      .ai-chat-modal{
+        width:calc(100vw - 24px);
+        right:12px;
+        bottom:80px;
+        height:70vh;
+      }
+      .ai-chat-button{
+        right:12px;
+        bottom:12px;
+        padding:12px 16px;
+      }
+      .ai-chat-button .ai-text{
+        display:none;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="login-wrap" id="loginScreen">
+  <div class="login-card">
+    <div class="logo">CL</div>
+    <h2>تسجيل الدخول</h2>
+    <p class="hint">استخدم الحساب المنشأ من لوحة الأدمن أو الحساب الافتراضي: admin@example.com / 123456</p>
+    <div style="display:grid;gap:10px;margin:12px 0">
+      <input class="input" id="loginEmail" placeholder="البريد الإلكتروني" type="email">
+      <input class="input" id="loginPass" placeholder="كلمة المرور" type="password">
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--text-dim)"><input id="rememberMe" type="checkbox"> تذكرني</label>
+      <button class="btn primary" onclick="doLogin()">دخول</button>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="app" style="display:none">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="head">
+      <div class="logo">CL</div>
+      <div>
+        <div class="title">لوحة إدارة العيادة</div>
+        <div class="muted" style="font-size:12px">نظام متكامل</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-section="dashboard" class="active">🏠<span>الرئيسية</span></button>
+      <button data-section="patients">🧑‍⚕️<span>المرضى</span></button>
+      <button data-section="appointments">📅<span>المواعيد</span></button>
+      <button data-section="doctors">👨‍⚕️<span>الأطباء</span></button>
+      <button data-section="billing">💳<span>الفواتير</span></button>
+      <button data-section="pharmacy">💊<span>الصيدلية</span></button>
+      <button data-section="reports">📈<span>التقارير</span></button>
+      <button data-section="users">🛡️<span>المستخدمون والصلاحيات</span></button>
+      <button data-section="settings">⚙️<span>الإعدادات</span></button>
+      <hr style="border-color:var(--border)">
+      <button onclick="logout()">🚪 خروج</button>
+    </nav>
+  </aside>
+
+  <section style="display:flex;flex-direction:column">
+    <!-- Topbar -->
+    <div class="topbar">
+      <button class="btn burger" id="burger">☰</button>
+      <div class="search"><input id="globalSearch" placeholder="ابحث في المرضى / المواعيد / الأطباء ..." /><button class="btn" onclick="doGlobalSearch()">بحث</button></div>
+      <div class="toolbar">
+        <button class="btn" id="themeToggle" title="تبديل الوضع">🌓</button>
+        <button class="btn" onclick="quickAdd('appointment')" title="موعد سريع">➕ موعد</button>
+        <div class="btn" title="الحساب">👤 مدير</div>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <main>
+      <!-- Dashboard -->
+      <div class="section active" id="section-dashboard">
+        <div class="grid cards">
+          <div class="card kpi"><h3>عدد المرضى</h3><div class="num" id="kpiPatients">0</div></div>
+          <div class="card kpi"><h3>مواعيد اليوم</h3><div class="num" id="kpiToday">0</div></div>
+          <div class="card kpi"><h3>فواتير غير مدفوعة</h3><div class="num" id="kpiUnpaid">0</div></div>
+          <div class="card kpi"><h3>تنبيهات المخزون</h3><div class="num" id="kpiLowStock">0</div></div>
+        </div>
+        <div class="grid" style="margin-top:16px;grid-template-columns:2fr 1fr">
+          <div class="card">
+            <h3>أقرب المواعيد</h3>
+            <table id="tblUpcoming">
+              <thead><tr><th>المريض</th><th>الطبيب</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3>مهام سريعة</h3>
+            <div style="display:grid;gap:8px">
+              <button class="btn" onclick="quickAdd('patient')">➕ إضافة مريض</button>
+              <button class="btn" onclick="quickAdd('appointment')">➕ حجز موعد</button>
+              <button class="btn" onclick="quickAdd('invoice')">➕ إنشاء فاتورة</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patients -->
+      <div class="section" id="section-patients">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h3>قائمة المرضى</h3>
+            <div style="display:flex;gap:8px">
+              <input class="input" id="patientSearch" placeholder="بحث بالاسم أو الهاتف" style="width:220px">
+              <button class="btn primary" onclick="openPatientModal()">➕ مريض</button>
+            </div>
+          </div>
+          <table id="tblPatients">
+            <thead><tr><th>الاسم</th><th>الهاتف</th><th>العمر</th><th>آخر زيارة</th><th>إجراءات</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Appointments -->
+      <div class="section" id="section-appointments">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h3>المواعيد</h3>
+            <div style="display:flex;gap:8px">
+              <input class="input" id="apptDate" type="date">
+              <button class="btn primary" onclick="openAppointmentModal()">➕ موعد</button>
+            </div>
+          </div>
+          <table id="tblAppointments">
+            <thead><tr><th>المريض</th><th>الطبيب</th><th>التاريخ</th><th>الساعة</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Doctors -->
+      <div class="section" id="section-doctors">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h3>الأطباء</h3>
+            <button class="btn primary" onclick="openDoctorModal()">➕ طبيب</button>
+          </div>
+          <table id="tblDoctors">
+            <thead><tr><th>الاسم</th><th>التخصص</th><th>الهاتف</th><th>إجراءات</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Billing -->
+      <div class="section" id="section-billing">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h3>الفواتير</h3>
+            <button class="btn primary" onclick="openInvoiceModal()">➕ فاتورة</button>
+          </div>
+          <table id="tblInvoices">
+            <thead><tr><th>#</th><th>المريض</th><th>القيمة</th><th>الحالة</th><th>تاريخ</th><th>إجراءات</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pharmacy -->
+      <div class="section" id="section-pharmacy">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h3>المخزون الدوائي</h3>
+            <button class="btn primary" onclick="openDrugModal()">➕ دواء</button>
+          </div>
+          <table id="tblDrugs">
+            <thead><tr><th>الاسم</th><th>الكمية</th><th>حد التنبيه</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Reports -->
+      <div class="section" id="section-reports">
+        <div class="card">
+          <h3>تقارير مختصرة</h3>
+          <div class="grid cards" style="grid-template-columns:repeat(3,1fr)">
+            <div class="card"><h3>زيارات هذا الشهر</h3><div class="num" id="repVisits">—</div></div>
+            <div class="card"><h3>إيرادات هذا الشهر</h3><div class="num" id="repRevenue">—</div></div>
+            <div class="card"><h3>الأدوية منخفضة</h3><div class="num" id="repLow">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Users / Roles -->
+      <div class="section" id="section-users">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h3>المستخدمون والصلاحيات</h3>
+            <button class="btn primary" onclick="openUserModal()">➕ مستخدم</button>
+          </div>
+          <table id="tblUsers">
+            <thead><tr><th>الاسم</th><th>الدور</th><th>البريد</th><th>إجراءات</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="section" id="section-settings">
+        <div class="card">
+          <h3>الإعدادات</h3>
+          <div style="display:grid;gap:12px;max-width:560px">
+            <label>اسم العيادة <input class="input" id="cfgClinic" placeholder="عيادة الشفاء"></label>
+            <label>الهاتف <input class="input" id="cfgPhone" placeholder="01000000000"></label>
+            <label>العنوان <input class="input" id="cfgAddr" placeholder="القاهرة - مصر"></label>
+            <div style="display:flex;gap:8px">
+              <button class="btn" onclick="saveSettings()">حفظ</button>
+              <button class="btn" onclick="resetSettings()">إعادة الضبط</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </section>
+</div>
+
+<!-- Modals (generic container) -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="modalTitle">—</h3>
+    <div id="modalContent"></div>
+    <div class="actions" style="margin-top:12px">
+      <button class="btn primary" id="modalPrimary">حفظ</button>
+      <button class="btn" id="modalCancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- AI Chat Button -->
+<div class="ai-chat-button" id="aiChatButton" onclick="toggleAIChat()">
+  <div class="ai-icon">🤖</div>
+  <span class="ai-text">مساعد ذكي</span>
+</div>
+
+<!-- AI Chat Modal -->
+<div class="ai-chat-modal" id="aiChatModal">
+  <div class="ai-chat-header">
+    <div class="ai-chat-title">
+      <div class="ai-avatar">🤖</div>
+      <div>
+        <h3>المساعد الذكي للعيادة</h3>
+        <p class="ai-status">متصل ومستعد للمساعدة</p>
+      </div>
+    </div>
+    <button class="ai-close-btn" onclick="toggleAIChat()">✕</button>
+  </div>
+  
+  <div class="ai-chat-messages" id="aiChatMessages">
+    <div class="ai-message ai-assistant">
+      <div class="ai-message-avatar">🤖</div>
+      <div class="ai-message-content">
+        <p>مرحباً! أنا المساعد الذكي لنظام إدارة العيادة. يمكنني مساعدتك في:</p>
+        <ul>
+          <li>شرح كيفية استخدام ميزات اللوحة</li>
+          <li>إرشادك لإدارة المرضى والمواعيد</li>
+          <li>مساعدتك في الفواتير والتقارير</li>
+          <li>الإجابة على أي استفسار حول النظام</li>
+        </ul>
+        <p>اكتب سؤالك وسأقوم بمساعدتك فوراً!</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="ai-chat-input-area">
+    <div class="ai-input-container">
+      <input type="text" id="aiChatInput" placeholder="اكتب سؤالك هنا..." onkeypress="handleAIChatKeyPress(event)">
+      <button class="ai-send-btn" onclick="sendAIMessage()">
+        <span class="ai-send-icon">➤</span>
+      </button>
+    </div>
+    <div class="ai-quick-questions">
+      <button class="ai-quick-btn" onclick="askQuickQuestion('كيف أضيف مريض جديد؟')">كيف أضيف مريض جديد؟</button>
+      <button class="ai-quick-btn" onclick="askQuickQuestion('كيف أحجز موعد؟')">كيف أحجز موعد؟</button>
+      <button class="ai-quick-btn" onclick="askQuickQuestion('كيف أعرض التقارير؟')">كيف أعرض التقارير؟</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ======= THEME =======
+  const themeToggle = document.getElementById('themeToggle');
+  function applyTheme(){
+    const theme = localStorage.getItem('theme') || 'dark';
+    if(theme==='light') document.body.classList.add('light'); else document.body.classList.remove('light');
+  }
+  applyTheme();
+  themeToggle?.addEventListener('click',()=>{
+    const current = localStorage.getItem('theme')||'dark';
+    const next = current==='dark'?'light':'dark';
+    localStorage.setItem('theme', next);
+    applyTheme();
+    toast(`تم التبديل إلى وضع ${next==='light'?'النهار':'الليل'}`);
+  });
+
+  // ======= NAV / ROUTER =======
+  const nav = document.getElementById('nav');
+  const sections = [...document.querySelectorAll('.section')];
+  function activate(section){
+    sections.forEach(s=>s.classList.remove('active'));
+    const el = document.getElementById('section-'+section);
+    if(el){ el.classList.add('active'); }
+    [...nav.querySelectorAll('button[data-section]')].forEach(b=>{
+      b.classList.toggle('active', b.dataset.section===section);
+    });
+    if(innerWidth<1024) toggleSidebar(true);
+    location.hash = section;
+  }
+  nav.addEventListener('click',e=>{
+    const btn = e.target.closest('button[data-section]');
+    if(btn){ activate(btn.dataset.section); }
+  });
+  window.addEventListener('hashchange',()=>{
+    const s = location.hash.replace('#','')||'dashboard';
+    activate(s);
+  });
+
+  // ======= SIDEBAR (mobile) =======
+  const sidebar = document.getElementById('sidebar');
+  const burger = document.getElementById('burger');
+  
+  function initSidebar(){
+    // Hide sidebar on mobile by default
+    if(window.innerWidth < 1024){
+      sidebar.classList.add('hidden');
+    } else {
+      sidebar.classList.remove('hidden');
+    }
+  }
+  
+  function toggleSidebar(hide){
+    const isHidden = sidebar.classList.contains('hidden');
+    
+    if(hide === true){
+      sidebar.classList.add('hidden');
+      document.body.classList.remove('menu-open');
+    } else if(hide === false){
+      sidebar.classList.remove('hidden');
+      if(window.innerWidth < 1024){
+        document.body.classList.add('menu-open');
+      }
+    } else {
+      // Toggle
+      if(isHidden){
+        sidebar.classList.remove('hidden');
+        if(window.innerWidth < 1024){
+          document.body.classList.add('menu-open');
+        }
+      } else {
+        sidebar.classList.add('hidden');
+        document.body.classList.remove('menu-open');
+      }
+    }
+  }
+  
+  burger?.addEventListener('click',()=>toggleSidebar());
+  
+  // Handle window resize
+  window.addEventListener('resize', ()=>{
+    if(window.innerWidth >= 1024){
+      sidebar.classList.remove('hidden');
+      document.body.classList.remove('menu-open');
+    } else {
+      if(!sidebar.classList.contains('hidden')){
+        document.body.classList.add('menu-open');
+      }
+    }
+  });
+  
+  // Handle clicks outside sidebar on mobile
+  document.addEventListener('click', (e) => {
+    if(window.innerWidth < 1024 && !sidebar.classList.contains('hidden')){
+      if(!sidebar.contains(e.target) && !burger.contains(e.target)){
+        toggleSidebar(true);
+      }
+    }
+  });
+  
+  // Initialize sidebar on load
+  initSidebar();
+
+  // ======= FIREBASE-ENABLED DATA STORE =======
+  const store = {
+    get key(){ return 'clinic-demo-v1'; },
+    
+    async load(){
+      try {
+        // Try Firebase first if available
+        if (window.firebaseService) {
+          const firebaseData = await window.firebaseService.getClinicData('all');
+          if (firebaseData && Object.keys(firebaseData).length > 0) {
+            console.log('📊 Data loaded from Firebase');
+            return firebaseData;
+          }
+        }
+        
+        // Fallback to localStorage
+        const localData = JSON.parse(localStorage.getItem(this.key)) || {};
+        console.log('📊 Data loaded from localStorage');
+        return localData;
+      } catch(error) {
+        console.error('Error loading data:', error);
+        return {};
+      }
+    },
+    
+    async save(data){
+      try {
+        // Save to localStorage first (always)
+        localStorage.setItem(this.key, JSON.stringify(data));
+        
+        // Save to Firebase if available
+        if (window.firebaseService) {
+          await window.firebaseService.setClinicData('all', data);
+          console.log('💾 Data saved to Firebase and localStorage');
+        } else {
+          console.log('💾 Data saved to localStorage only');
+        }
+      } catch(error) {
+        console.error('Error saving data:', error);
+        // Data is still saved to localStorage
+      }
+    },
+    
+    // Enhanced methods for specific data types
+    async saveItem(dataType, item, isUpdate = false) {
+      try {
+        if (window.firebaseService) {
+          if (isUpdate) {
+            await window.firebaseService.updateClinicItem(dataType, item.id, item);
+          } else {
+            await window.firebaseService.addClinicItem(dataType, item);
+          }
+        }
+        
+        // Also update the local db object and save to localStorage
+        if (isUpdate) {
+          const index = db[dataType].findIndex(x => x.id === item.id);
+          if (index >= 0) {
+            Object.assign(db[dataType][index], item);
+          }
+        } else {
+          db[dataType].push(item);
+        }
+        
+        localStorage.setItem(this.key, JSON.stringify(db));
+        return true;
+      } catch(error) {
+        console.error(`Error saving ${dataType} item:`, error);
+        return false;
+      }
+    },
+    
+    async deleteItem(dataType, itemId) {
+      try {
+        if (window.firebaseService) {
+          await window.firebaseService.deleteClinicItem(dataType, itemId);
+        }
+        
+        // Also update local db and localStorage
+        db[dataType] = db[dataType].filter(item => item.id !== itemId);
+        localStorage.setItem(this.key, JSON.stringify(db));
+        return true;
+      } catch(error) {
+        console.error(`Error deleting ${dataType} item:`, error);
+        return false;
+      }
+    }
+  };
+
+  // ======= DATA INITIALIZATION =======
+  let db = {};
+  
+  async function initializeData() {
+    try {
+      // Load data from Firebase or localStorage
+      db = await store.load();
+      
+      // Initialize with default data if empty
+      db.patients = db.patients || [
+        {id:1,name:'أحمد علي', phone:'01010000001', age:29, last:'2025-08-15'},
+        {id:2,name:'منة حسين', phone:'01010000002', age:34, last:'2025-08-18'},
+        {id:3,name:'محمود سمير', phone:'01010000003', age:41, last:'2025-07-30'}
+      ];
+      db.doctors = db.doctors || [
+        {id:1,name:'د. سارة فؤاد', spec:'أسنان', phone:'01020000001'},
+        {id:2,name:'د. عمر عادل', spec:'جراحة', phone:'01020000002'},
+        {id:3,name:'د. ليلى مصطفى', spec:'باطنة', phone:'01020000003'}
+      ];
+      db.appointments = db.appointments || [
+        {id:1, patient:1, doctor:1, date:today(0), time:'10:00', status:'مؤكد'},
+        {id:2, patient:2, doctor:3, date:today(0), time:'12:30', status:'بانتظار'},
+        {id:3, patient:3, doctor:2, date:today(1), time:'09:00', status:'مؤكد'}
+      ];
+      db.invoices = db.invoices || [
+        {id:1001, patient:1, amount:500, status:'غير مدفوعة', date:'2025-08-18'},
+        {id:1002, patient:3, amount:350, status:'مدفوعة', date:'2025-08-10'}
+      ];
+      db.drugs = db.drugs || [
+        {id:1,name:'Amoxicillin 500mg', qty:8, min:10},
+        {id:2,name:'Paracetamol 500mg', qty:40, min:20},
+        {id:3,name:'Ibuprofen 200mg', qty:12, min:15}
+      ];
+      db.users = db.users || [
+        {id:1,name:'مدير النظام', role:'مدير', email:'admin@example.com'},
+        {id:2,name:'موظف الاستقبال', role:'موظف استقبال', email:'reception@example.com'}
+      ];
+      
+      // Save the initialized data
+      await store.save(db);
+      
+      console.log('✅ Data initialized successfully');
+      return true;
+    } catch(error) {
+      console.error('Error initializing data:', error);
+      return false;
+    }
+  }
+
+  // ======= UTIL =======
+  function today(offset=0){ const d=new Date(); d.setDate(d.getDate()+offset); return d.toISOString().slice(0,10); }
+  function fmt(n){ return new Intl.NumberFormat('ar-EG').format(n); }
+  function patientName(id){ return db.patients.find(p=>p.id==id)?.name || '—'; }
+  function doctorName(id){ return db.doctors.find(d=>d.id==id)?.name || '—'; }
+  function badge(text){
+    const cls = text.includes('غير')?'danger':(text.includes('بانتظار')?'warn':'success');
+    return `<span class="tag ${cls}">${text}</span>`;
+  }
+  function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); }
+
+  // ======= RENDERERS =======
+  function renderKPIs(){
+    document.getElementById('kpiPatients').textContent = fmt(db.patients.length);
+    const todayCount = db.appointments.filter(a=>a.date===today(0)).length;
+    document.getElementById('kpiToday').textContent = fmt(todayCount);
+    const unpaid = db.invoices.filter(i=>i.status.includes('غير')).length;
+    document.getElementById('kpiUnpaid').textContent = fmt(unpaid);
+    const low = db.drugs.filter(d=>d.qty<=d.min).length;
+    document.getElementById('kpiLowStock').textContent = fmt(low);
+  }
+
+  function renderUpcoming(){
+    const rows = db.appointments
+      .slice().sort((a,b)=> (a.date+a.time).localeCompare(b.date+b.time))
+      .slice(0,5)
+      .map(a=>`<tr><td>${patientName(a.patient)}</td><td>${doctorName(a.doctor)}</td><td>${a.date}</td><td>${badge(a.status)}</td></tr>`)
+      .join('');
+    document.querySelector('#tblUpcoming tbody').innerHTML = rows || `<tr><td colspan="4" class="muted">لا توجد بيانات</td></tr>`;
+  }
+
+  function renderPatients(){
+    const q = (document.getElementById('patientSearch').value||'').trim();
+    const list = db.patients.filter(p=> !q || p.name.includes(q) || p.phone.includes(q));
+    document.querySelector('#tblPatients tbody').innerHTML = list.map(p=>`
+      <tr>
+        <td>${p.name}</td><td>${p.phone}</td><td>${p.age}</td><td>${p.last||'—'}</td>
+        <td>
+          <button class="btn" onclick="editPatient(${p.id})">تعديل</button>
+          <button class="btn" onclick="deletePatient(${p.id})">حذف</button>
+        </td>
+      </tr>`).join('') || `<tr><td colspan="5" class="muted">لا توجد بيانات</td></tr>`;
+  }
+
+  function renderAppointments(){
+    const d = document.getElementById('apptDate').value || '';
+    const list = db.appointments.filter(a=> !d || a.date===d);
+    document.querySelector('#tblAppointments tbody').innerHTML = list.map(a=>`
+      <tr>
+        <td>${patientName(a.patient)}</td><td>${doctorName(a.doctor)}</td><td>${a.date}</td><td>${a.time}</td><td>${badge(a.status)}</td>
+        <td>
+          <button class="btn" onclick="editAppointment(${a.id})">تعديل</button>
+          <button class="btn" onclick="deleteAppointment(${a.id})">حذف</button>
+        </td>
+      </tr>`).join('') || `<tr><td colspan="6" class="muted">لا توجد مواعيد</td></tr>`;
+  }
+
+  function renderDoctors(){
+    document.querySelector('#tblDoctors tbody').innerHTML = db.doctors.map(d=>`
+      <tr>
+        <td>${d.name}</td><td>${d.spec}</td><td>${d.phone}</td>
+        <td>
+          <button class="btn" onclick="editDoctor(${d.id})">تعديل</button>
+          <button class="btn" onclick="deleteDoctor(${d.id})">حذف</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  function renderInvoices(){
+    document.querySelector('#tblInvoices tbody').innerHTML = db.invoices.map(i=>`
+      <tr>
+        <td>${i.id}</td><td>${patientName(i.patient)}</td><td>${fmt(i.amount)} جنيه</td><td>${badge(i.status)}</td><td>${i.date}</td>
+        <td>
+          <button class="btn" onclick="toggleInvoice(${i.id})">تبديل الحالة</button>
+          <button class="btn" onclick="deleteInvoice(${i.id})">حذف</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  function renderDrugs(){
+    document.querySelector('#tblDrugs tbody').innerHTML = db.drugs.map(d=>{
+      const status = d.qty<=d.min ? 'منخفض' : 'جيد';
+      const cls = d.qty<=d.min ? 'warn' : 'success';
+      return `<tr><td>${d.name}</td><td>${d.qty}</td><td>${d.min}</td><td><span class="tag ${cls}">${status}</span></td>
+        <td>
+          <button class="btn" onclick="editDrug(${d.id})">تعديل</button>
+          <button class="btn" onclick="deleteDrug(${d.id})">حذف</button>
+        </td></tr>`;
+    }).join('');
+  }
+
+  function renderUsers(){
+    document.querySelector('#tblUsers tbody').innerHTML = db.users.map(u=>`
+      <tr>
+        <td>${u.name}</td><td>${u.role}</td><td>${u.email}</td>
+        <td>
+          <button class="btn" onclick="editUser(${u.id})">تعديل</button>
+          <button class="btn" onclick="deleteUser(${u.id})">حذف</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  function renderReports(){
+    const visits = db.appointments.filter(a=> (new Date(a.date)).getMonth() === (new Date()).getMonth()).length;
+    const revenue = db.invoices.filter(i=>i.status.includes('مدفوعة')).reduce((s,i)=>s+i.amount,0);
+    const low = db.drugs.filter(d=>d.qty<=d.min).length;
+    document.getElementById('repVisits').textContent = fmt(visits);
+    document.getElementById('repRevenue').textContent = fmt(revenue)+' جنيه';
+    document.getElementById('repLow').textContent = fmt(low);
+  }
+
+  async function renderAll(){
+    renderKPIs();
+    renderUpcoming();
+    renderPatients();
+    renderAppointments();
+    renderDoctors();
+    renderInvoices();
+    renderDrugs();
+    renderUsers();
+    renderReports();
+    await store.save(db);
+  }
+
+  // ======= MODAL HELPERS =======
+  const modal = document.getElementById('modalBackdrop');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalContent = document.getElementById('modalContent');
+  const modalPrimary = document.getElementById('modalPrimary');
+  const modalCancel = document.getElementById('modalCancel');
+  modalCancel.addEventListener('click',()=>modal.classList.remove('show'));
+
+  function openModal(title, inner, onSave){
+    modalTitle.textContent = title;
+    modalContent.innerHTML = inner;
+    modal.classList.add('show');
+    modalPrimary.onclick = ()=>{ onSave?.(); renderAll(); modal.classList.remove('show'); };
+  }
+
+  // ======= PATIENTS CRUD =======
+  function openPatientModal(p){
+    const isEdit = !!p;
+    
+    // Check permissions for adding new patient
+    if (!isEdit && !checkAction('add', 'patients')) {
+      return; // Permission check failed, don't proceed
+    }
+    
+    p = p || {name:'',phone:'',age:'',last:today(0)};
+    openModal(isEdit?'تعديل مريض':'إضافة مريض', `
+      <div style="display:grid;gap:10px">
+        <input class="input" id="pName" placeholder="الاسم" value="${p.name||''}">
+        <input class="input" id="pPhone" placeholder="الهاتف" value="${p.phone||''}">
+        <input class="input" id="pAge" placeholder="العمر" type="number" value="${p.age||''}">
+        <input class="input" id="pLast" placeholder="آخر زيارة" type="date" value="${p.last||today(0)}">
+      </div>`, async ()=>{
+        const item = { id: p.id||Date.now(), name: val('pName'), phone: val('pPhone'), age:+val('pAge'), last: val('pLast') };
+        if(isEdit){ 
+          Object.assign(db.patients.find(x=>x.id===p.id), item); 
+          await store.saveItem('patients', item, true);
+          toast('تم تحديث المريض'); 
+        }
+        else { 
+          // Double-check permission before adding
+          if (!checkAction('add', 'patients')) {
+            return;
+          }
+          db.patients.push(item); 
+          await store.saveItem('patients', item, false);
+          toast('تمت إضافة المريض'); 
+        }
+      });
+  }
+  function editPatient(id){ openPatientModal(db.patients.find(p=>p.id===id)); }
+  async function deletePatient(id){ 
+    if(confirm('هل تريد حذف هذا المريض؟')) {
+      db.patients = db.patients.filter(p=>p.id!==id); 
+      await store.deleteItem('patients', id);
+      toast('تم حذف المريض'); 
+      renderAll(); 
+    }
+  }
+
+  // ======= APPOINTMENTS CRUD =======
+  function openAppointmentModal(a){
+    const isEdit = !!a;
+    
+    // Check permissions for adding new appointment
+    if (!isEdit && !checkAction('add', 'appointments')) {
+      return; // Permission check failed, don't proceed
+    }
+    
+    a = a || {patient: db.patients[0]?.id, doctor: db.doctors[0]?.id, date: today(0), time: '10:00', status:'مؤكد'};
+    const patientsOpts = db.patients.map(p=>`<option value="${p.id}" ${a.patient==p.id?'selected':''}>${p.name}</option>`).join('');
+    const doctorsOpts = db.doctors.map(d=>`<option value="${d.id}" ${a.doctor==d.id?'selected':''}>${d.name}</option>`).join('');
+    openModal(isEdit?'تعديل موعد':'حجز موعد', `
+      <div style="display:grid;gap:10px">
+        <label>المريض<select class="input" id="aPatient">${patientsOpts}</select></label>
+        <label>الطبيب<select class="input" id="aDoctor">${doctorsOpts}</select></label>
+        <label>التاريخ<input class="input" id="aDate" type="date" value="${a.date}"></label>
+        <label>الساعة<input class="input" id="aTime" type="time" value="${a.time}"></label>
+        <label>الحالة<select class="input" id="aStatus">
+          ${['مؤكد','بانتظار','ملغي'].map(s=>`<option ${a.status===s?'selected':''}>${s}</option>`).join('')}
+        </select></label>
+      </div>`, ()=>{
+        const item = { id:a.id||Date.now(), patient:+val('aPatient'), doctor:+val('aDoctor'), date: val('aDate'), time: val('aTime'), status: val('aStatus') };
+        if(isEdit){ Object.assign(db.appointments.find(x=>x.id===a.id), item); toast('تم تحديث الموعد'); }
+        else { 
+          // Double-check permission before adding
+          if (!checkAction('add', 'appointments')) {
+            return;
+          }
+          db.appointments.push(item); 
+          toast('تم حجز الموعد'); 
+        }
+      });
+  }
+  function editAppointment(id){ openAppointmentModal(db.appointments.find(a=>a.id===id)); }
+  function deleteAppointment(id){ db.appointments = db.appointments.filter(a=>a.id!==id); toast('تم حذف الموعد'); renderAll(); }
+
+  // ======= DOCTORS CRUD =======
+  function openDoctorModal(d){
+    const isEdit = !!d; 
+    
+    // Check permissions for adding new doctor
+    if (!isEdit && !checkAction('add', 'doctors')) {
+      return; // Permission check failed, don't proceed
+    }
+    
+    d = d || {name:'',spec:'',phone:''};
+    openModal(isEdit?'تعديل طبيب':'إضافة طبيب', `
+      <div style="display:grid;gap:10px">
+        <input class="input" id="dName" placeholder="الاسم" value="${d.name}">
+        <input class="input" id="dSpec" placeholder="التخصص" value="${d.spec}">
+        <input class="input" id="dPhone" placeholder="الهاتف" value="${d.phone}">
+      </div>`, ()=>{
+        const item = { id:d.id||Date.now(), name:val('dName'), spec:val('dSpec'), phone:val('dPhone') };
+        if(isEdit){ Object.assign(db.doctors.find(x=>x.id===d.id), item); toast('تم تحديث الطبيب'); }
+        else { 
+          // Double-check permission before adding
+          if (!checkAction('add', 'doctors')) {
+            return;
+          }
+          db.doctors.push(item); 
+          toast('تمت إضافة الطبيب'); 
+        }
+      });
+  }
+  function editDoctor(id){ openDoctorModal(db.doctors.find(d=>d.id===id)); }
+  function deleteDoctor(id){ db.doctors = db.doctors.filter(d=>d.id!==id); toast('تم حذف الطبيب'); renderAll(); }
+
+  // ======= INVOICES CRUD =======
+  function openInvoiceModal(i){
+    const isEdit = !!i; 
+    
+    // Check permissions for adding new invoice
+    if (!isEdit && !checkAction('add', 'invoices')) {
+      return; // Permission check failed, don't proceed
+    }
+    
+    i = i || {patient: db.patients[0]?.id, amount: 0, status:'غير مدفوعة', date: today(0)};
+    const patientsOpts = db.patients.map(p=>`<option value="${p.id}" ${i.patient==p.id?'selected':''}>${p.name}</option>`).join('');
+    openModal(isEdit?'تعديل فاتورة':'إنشاء فاتورة', `
+      <div style="display:grid;gap:10px">
+        <label>المريض<select class="input" id="iPatient">${patientsOpts}</select></label>
+        <label>القيمة<input class="input" id="iAmount" type="number" min="0" value="${i.amount}"></label>
+        <label>التاريخ<input class="input" id="iDate" type="date" value="${i.date}"></label>
+        <label>الحالة<select class="input" id="iStatus">
+          ${['غير مدفوعة','مدفوعة','جزئي'].map(s=>`<option ${i.status===s?'selected':''}>${s}</option>`).join('')}
+        </select></label>
+      </div>`, ()=>{
+        const item = { id: i.id||Math.floor(1000+Math.random()*9000), patient:+val('iPatient'), amount:+val('iAmount'), date: val('iDate'), status: val('iStatus') };
+        if(isEdit){ Object.assign(db.invoices.find(x=>x.id===i.id), item); toast('تم تحديث الفاتورة'); }
+        else { 
+          // Double-check permission before adding
+          if (!checkAction('add', 'invoices')) {
+            return;
+          }
+          db.invoices.push(item); 
+          toast('تم إنشاء الفاتورة'); 
+        }
+      });
+  }
+  function toggleInvoice(id){ const it=db.invoices.find(i=>i.id===id); it.status = it.status.includes('غير')?'مدفوعة':'غير مدفوعة'; toast('تم تغيير حالة الفاتورة'); renderAll(); }
+  function deleteInvoice(id){ db.invoices = db.invoices.filter(i=>i.id!==id); toast('تم حذف الفاتورة'); renderAll(); }
+
+  // ======= DRUGS CRUD =======
+  function openDrugModal(d){
+    const isEdit = !!d; 
+    
+    // Check permissions for adding new drug
+    if (!isEdit && !checkAction('add', 'drugs')) {
+      return; // Permission check failed, don't proceed
+    }
+    
+    d = d || {name:'',qty:0,min:0};
+    openModal(isEdit?'تعديل دواء':'إضافة دواء', `
+      <div style="display:grid;gap:10px">
+        <input class="input" id="drName" placeholder="اسم الدواء" value="${d.name}">
+        <label>الكمية<input class="input" id="drQty" type="number" value="${d.qty}"></label>
+        <label>حد التنبيه<input class="input" id="drMin" type="number" value="${d.min}"></label>
+      </div>`, ()=>{
+        const item = { id:d.id||Date.now(), name:val('drName'), qty:+val('drQty'), min:+val('drMin') };
+        if(isEdit){ Object.assign(db.drugs.find(x=>x.id===d.id), item); toast('تم تحديث الدواء'); }
+        else { 
+          // Double-check permission before adding
+          if (!checkAction('add', 'drugs')) {
+            return;
+          }
+          db.drugs.push(item); 
+          toast('تمت إضافة الدواء'); 
+        }
+      });
+  }
+  function editDrug(id){ openDrugModal(db.drugs.find(d=>d.id===id)); }
+  function deleteDrug(id){ db.drugs = db.drugs.filter(d=>d.id!==id); toast('تم حذف الدواء'); renderAll(); }
+
+  // ======= USERS CRUD =======
+  function openUserModal(u){
+    const isEdit = !!u; u = u || {name:'',role:'موظف استقبال',email:''};
+    openModal(isEdit?'تعديل مستخدم':'إضافة مستخدم', `
+      <div style="display:grid;gap:10px">
+        <input class="input" id="uName" placeholder="الاسم" value="${u.name}">
+        <label>الدور<select class="input" id="uRole">
+          ${['مدير','طبيب','موظف استقبال'].map(r=>`<option ${u.role===r?'selected':''}>${r}</option>`).join('')}
+        </select></label>
+        <input class="input" id="uEmail" type="email" placeholder="البريد" value="${u.email}">
+      </div>`, ()=>{
+        const item = { id:u.id||Date.now(), name:val('uName'), role:val('uRole'), email:val('uEmail') };
+        if(isEdit){ Object.assign(db.users.find(x=>x.id===u.id), item); toast('تم تحديث المستخدم'); }
+        else { db.users.push(item); toast('تمت إضافة المستخدم'); }
+      });
+  }
+  function editUser(id){ openUserModal(db.users.find(u=>u.id===id)); }
+  function deleteUser(id){ db.users = db.users.filter(u=>u.id!==id); toast('تم حذف المستخدم'); renderAll(); }
+
+  // ======= GLOBAL SEARCH =======
+  document.getElementById('patientSearch').addEventListener('input', renderPatients);
+  function doGlobalSearch(){
+    const q = (document.getElementById('globalSearch').value||'').trim();
+    const foundPatient = db.patients.find(p=>p.name.includes(q));
+    if(foundPatient){ activate('patients'); document.getElementById('patientSearch').value=q; renderPatients(); return }
+    const foundDoctor = db.doctors.find(d=>d.name.includes(q));
+    if(foundDoctor){ activate('doctors'); return }
+    toast('لم يتم العثور على نتائج');
+  }
+
+  // ======= QUICK ACTIONS =======
+  function quickAdd(type){ 
+    // Check permissions before proceeding
+    if (type === 'patient' && checkAction('add', 'patients')) {
+      openPatientModal();
+    } else if (type === 'appointment' && checkAction('add', 'appointments')) {
+      openAppointmentModal();
+    } else if (type === 'invoice' && checkAction('add', 'invoices')) {
+      openInvoiceModal();
+    }
+    // If permission check fails, the checkAction function will show the error message
+  }
+
+  // ======= SETTINGS =======
+  function saveSettings(){ const cfg={clinic:val('cfgClinic'),phone:val('cfgPhone'),addr:val('cfgAddr')}; db.settings=cfg; store.save(db); toast('تم حفظ الإعدادات'); }
+  function resetSettings(){ db.settings={clinic:'',phone:'',addr:''}; store.save(db); renderAll(); toast('تمت إعادة الضبط'); }
+
+  // ======= LOGIN SYSTEM =======
+  async function hash(str){
+    if (window.crypto?.subtle) {
+      const enc = new TextEncoder().encode(str);
+      const buf = await crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    } else {
+      // simple fallback
+      let h=0; for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i); h|=0} return 'fallback_'+Math.abs(h)
+    }
+  }
+  
+  async function doLogin(){
+    const email = val('loginEmail');
+    const pass = val('loginPass');
+    
+    // Load users from Admin panel storage
+    const users = JSON.parse(localStorage.getItem('clinic_users') || '[]');
+    
+    // Find user by email
+    const user = users.find(u => u.email === email && u.active !== false);
+    
+    if (!user) {
+      toast('المستخدم غير موجود أو غير مفعل');
+      return;
+    }
+    
+    // Check password
+    const passwordHash = await hash(pass);
+    if (user.passwordHash !== passwordHash) {
+      toast('بيانات الدخول غير صحيحة');
+      return;
+    }
+    
+    // Store authentication and user info
+    localStorage.setItem('auth', '1');
+    localStorage.setItem('currentUserId', user.id || user.email);
+    localStorage.setItem('currentUserEmail', user.email);
+    localStorage.setItem('currentUserRole', user.role || 'user');
+    
+    // Update last login time
+    user.lastLogin = new Date().toISOString();
+    localStorage.setItem('clinic_users', JSON.stringify(users));
+    
+    startApp();
+    toast(`مرحباً بك ${user.email}`);
+    
+    // Initialize permission manager for the logged-in user
+    setTimeout(() => {
+      initializePermissionManager();
+    }, 500);
+  }
+  function logout(){ 
+    localStorage.removeItem('auth'); 
+    localStorage.removeItem('currentUserId');
+    localStorage.removeItem('currentUserEmail');
+    localStorage.removeItem('currentUserRole');
+    location.reload(); 
+  }
+  async function startApp(){ 
+    document.getElementById('loginScreen').style.display='none'; 
+    document.getElementById('app').style.display='grid'; 
+    
+    // Initialize sidebar based on screen size
+    if(window.innerWidth >= 1024) {
+      sidebar.classList.remove('hidden');
+      document.body.classList.remove('menu-open');
+    } else {
+      sidebar.classList.add('hidden');
+      document.body.classList.remove('menu-open');
+    }
+    
+    // Initialize data from Firebase/localStorage
+    await initializeData();
+    
+    renderAll(); 
+    activate((location.hash||'#dashboard').slice(1));
+    
+    // Initialize permission manager
+    setTimeout(() => {
+      initializePermissionManager();
+      if (window.permissionManager) {
+        window.permissionManager.showPermissionStatus();
+      }
+    }, 1000); 
+  }
+
+  // ======= HELPERS =======
+  function val(id){ return document.getElementById(id).value; }
+  
+  // ======= USER INITIALIZATION =======
+  async function initializeUsers() {
+    const users = JSON.parse(localStorage.getItem('clinic_users') || '[]');
+    
+    // Create default admin user if no users exist
+    if (users.length === 0) {
+      const defaultAdmin = {
+        id: 'admin_default',
+        email: 'admin@example.com',
+        passwordHash: await hash('123456'),
+        role: 'admin',
+        active: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        lastLogin: null,
+        permissions: {
+          limits: {
+            maxDoctors: 0, // 0 means unlimited
+            maxPatients: 0,
+            maxAppointments: 0,
+            maxInvoices: 0,
+            maxDrugs: 0,
+            maxDataSize: 0
+          },
+          features: {
+            canExportData: true,
+            canUseReports: true,
+            canManageUsers: true,
+            canAccessAI: true,
+            canModifySettings: true,
+            canViewFinancials: true,
+            canDeleteData: true,
+            canBackupRestore: true
+          },
+          timeRestrictions: {
+            expiryDate: null,
+            allowedHoursFrom: '00:00',
+            allowedHoursTo: '23:59'
+          }
+        }
+      };
+      
+      users.push(defaultAdmin);
+      localStorage.setItem('clinic_users', JSON.stringify(users));
+    }
+  }
+  
+  // Initialize users when the page loads
+  document.addEventListener('DOMContentLoaded', initializeUsers);
+
+  // ======= AI CHAT SYSTEM =======
+  let aiChatVisible = false;
+  
+  function toggleAIChat(){
+    const modal = document.getElementById('aiChatModal');
+    aiChatVisible = !aiChatVisible;
+    if(aiChatVisible){
+      modal.classList.add('show');
+      document.getElementById('aiChatInput').focus();
+    } else {
+      modal.classList.remove('show');
+    }
+  }
+  
+  function handleAIChatKeyPress(event){
+    if(event.key === 'Enter' && !event.shiftKey){
+      event.preventDefault();
+      sendAIMessage();
+    }
+  }
+  
+  function askQuickQuestion(question){
+    document.getElementById('aiChatInput').value = question;
+    sendAIMessage();
+  }
+  
+  function addMessage(content, isUser = false, isTyping = false){
+    const messagesContainer = document.getElementById('aiChatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `ai-message ${isUser ? 'ai-user' : 'ai-assistant'}`;
+    
+    if(isTyping){
+      messageDiv.innerHTML = `
+        <div class="ai-message-avatar">${isUser ? '👤' : '🤖'}</div>
+        <div class="ai-message-content">
+          <div class="ai-typing">
+            <div class="ai-typing-dot"></div>
+            <div class="ai-typing-dot"></div>
+            <div class="ai-typing-dot"></div>
+          </div>
+        </div>
+      `;
+    } else {
+      messageDiv.innerHTML = `
+        <div class="ai-message-avatar">${isUser ? '👤' : '🤖'}</div>
+        <div class="ai-message-content">
+          ${content}
+        </div>
+      `;
+    }
+    
+    messagesContainer.appendChild(messageDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    return messageDiv;
+  }
+  
+  function getAIResponse(question){
+    const lowerQ = question.toLowerCase();
+    
+    // Patient management responses
+    if(lowerQ.includes('مريض') && (lowerQ.includes('إضافة') || lowerQ.includes('جديد'))){
+      return `
+        <p><strong>لإضافة مريض جديد:</strong></p>
+        <ol>
+          <li>انقر على قسم "المرضى" في القائمة الجانبية</li>
+          <li>اضغط على زر "➕ مريض" في أعلى اليمين</li>
+          <li>املأ البيانات المطلوبة (الاسم، الهاتف، العمر)</li>
+          <li>اضغط "حفظ" لإضافة المريض</li>
+        </ol>
+        <p>💡 <em>نصيحة: يمكنك البحث عن المرضى باستخدام الاسم أو رقم الهاتف!</em></p>
+      `;
+    }
+    
+    if(lowerQ.includes('موعد') && (lowerQ.includes('حجز') || lowerQ.includes('إضافة'))){
+      return `
+        <p><strong>لحجز موعد جديد:</strong></p>
+        <ol>
+          <li>اذهب إلى قسم "المواعيد"</li>
+          <li>اضغط "➕ موعد"</li>
+          <li>اختر المريض من القائمة</li>
+          <li>اختر الطبيب المناسب</li>
+          <li>حدد التاريخ والوقت</li>
+          <li>اختر حالة الموعد (مؤكد/بانتظار)</li>
+        </ol>
+        <p>📅 <em>يمكنك أيضاً الضغط على "➕ موعد" من الشريط العلوي للوصول السريع!</em></p>
+      `;
+    }
+    
+    if(lowerQ.includes('تقارير') || lowerQ.includes('إحصائيات')){
+      return `
+        <p><strong>لعرض التقارير والإحصائيات:</strong></p>
+        <ul>
+          <li><strong>الرئيسية:</strong> تعرض إحصائيات سريعة (عدد المرضى، مواعيد اليوم، الفواتير غير المدفوعة)</li>
+          <li><strong>قسم التقارير:</strong> يحتوي على تقارير مفصلة شهرية</li>
+          <li><strong>المؤشرات المتاحة:</strong>
+            <ul>
+              <li>زيارات الشهر الحالي</li>
+              <li>إيرادات الشهر</li>
+              <li>تنبيهات المخزون المنخفض</li>
+            </ul>
+          </li>
+        </ul>
+      `;
+    }
+    
+    if(lowerQ.includes('فاتورة') || lowerQ.includes('مالية')){
+      return `
+        <p><strong>إدارة الفواتير:</strong></p>
+        <ul>
+          <li><strong>إنشاء فاتورة:</strong> قسم "الفواتير" ← "➕ فاتورة"</li>
+          <li><strong>تغيير حالة الدفع:</strong> استخدم زر "تبديل الحالة"</li>
+          <li><strong>حالات الفواتير:</strong>
+            <ul>
+              <li>🔴 غير مدفوعة</li>
+              <li>🟢 مدفوعة</li>
+              <li>🟡 جزئي</li>
+            </ul>
+          </li>
+        </ul>
+      `;
+    }
+    
+    if(lowerQ.includes('طبيب') || lowerQ.includes('دكتور')){
+      return `
+        <p><strong>إدارة الأطباء:</strong></p>
+        <ul>
+          <li>إضافة أطباء جدد مع تخصصاتهم</li>
+          <li>تعديل بيانات الأطباء الموجودين</li>
+          <li>عرض معلومات الاتصال لكل طبيب</li>
+        </ul>
+        <p>📋 <em>تأكد من إضافة الأطباء أولاً قبل حجز المواعيد!</em></p>
+      `;
+    }
+    
+    if(lowerQ.includes('صيدلية') || lowerQ.includes('دواء') || lowerQ.includes('مخزون')){
+      return `
+        <p><strong>إدارة الصيدلية والمخزون:</strong></p>
+        <ul>
+          <li><strong>إضافة أدوية:</strong> قسم "الصيدلية" ← "➕ دواء"</li>
+          <li><strong>مراقبة المخزون:</strong> النظام ينبهك عند انخفاض الكميات</li>
+          <li><strong>حد التنبيه:</strong> حدد الحد الأدنى لكل دواء</li>
+        </ul>
+        <p>💊 <em>ستجد تنبيهات المخزون المنخفض في الصفحة الرئيسية!</em></p>
+      `;
+    }
+    
+    if(lowerQ.includes('مستخدم') || lowerQ.includes('صلاحية')){
+      return `
+        <p><strong>إدارة المستخدمين والصلاحيات:</strong></p>
+        <ul>
+          <li><strong>الأدوار المتاحة:</strong>
+            <ul>
+              <li>مدير: صلاحيات كاملة</li>
+              <li>طبيب: عرض وتعديل المرضى والمواعيد</li>
+              <li>موظف استقبال: إدارة المواعيد والمرضى</li>
+            </ul>
+          </li>
+          <li>إضافة مستخدمين جدد مع تحديد أدوارهم</li>
+        </ul>
+      `;
+    }
+    
+    if(lowerQ.includes('بحث') || lowerQ.includes('تصفية')){
+      return `
+        <p><strong>البحث والتصفية:</strong></p>
+        <ul>
+          <li><strong>البحث العام:</strong> استخدم مربع البحث في الأعلى للبحث في المرضى والأطباء</li>
+          <li><strong>بحث المرضى:</strong> اكتب في مربع البحث بقسم المرضى (بالاسم أو الهاتف)</li>
+          <li><strong>تصفية المواعيد:</strong> اختر تاريخ معين لعرض مواعيد يوم محدد</li>
+        </ul>
+      `;
+    }
+    
+    if(lowerQ.includes('نسخ احتياطي') || lowerQ.includes('backup')){
+      return `
+        <p><strong>حفظ البيانات:</strong></p>
+        <ul>
+          <li>البيانات تُحفظ تلقائياً في متصفحك</li>
+          <li>للنسخ الاحتياطي، يمكنك تصدير البيانات من إعدادات المتصفح</li>
+          <li>تأكد من حفظ إعدادات العيادة في قسم "الإعدادات"</li>
+        </ul>
+        <p>💾 <em>البيانات آمنة ومحفوظة محلياً في جهازك!</em></p>
+      `;
+    }
+    
+    if(lowerQ.includes('مساعدة') || lowerQ.includes('help') || lowerQ.includes('كيف')){
+      return `
+        <p><strong>أهلاً بك! يمكنني مساعدتك في:</strong></p>
+        <ul>
+          <li>🏥 إدارة المرضى والمواعيد</li>
+          <li>👨‍⚕️ إضافة وتعديل بيانات الأطباء</li>
+          <li>💰 إدارة الفواتير والمدفوعات</li>
+          <li>💊 مراقبة المخزون الدوائي</li>
+          <li>📊 عرض التقارير والإحصائيات</li>
+          <li>👥 إدارة المستخدمين والصلاحيات</li>
+        </ul>
+        <p>اكتب سؤالك وسأوضح لك الخطوات بالتفصيل! 😊</p>
+      `;
+    }
+    
+    // Default response
+    return `
+      <p>شكراً لسؤالك! 🤖</p>
+      <p>يمكنني مساعدتك في استخدام نظام إدارة العيادة. جرب أن تسأل عن:</p>
+      <ul>
+        <li>"كيف أضيف مريض جديد؟"</li>
+        <li>"كيف أحجز موعد؟"</li>
+        <li>"كيف أعرض التقارير؟"</li>
+        <li>"كيف أدير الفواتير؟"</li>
+        <li>"كيف أراقب المخزون؟"</li>
+      </ul>
+      <p>أو اختر من الأسئلة السريعة أسفل مربع النص! 👇</p>
+    `;
+  }
+  
+  async function sendAIMessage(){
+    const input = document.getElementById('aiChatInput');
+    const question = input.value.trim();
+    
+    if(!question) return;
+    
+    // Add user message
+    addMessage(`<p>${question}</p>`, true);
+    input.value = '';
+    
+    // Show typing indicator
+    const typingMessage = addMessage('', false, true);
+    
+    // Simulate AI thinking time
+    await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 1000));
+    
+    // Remove typing indicator
+    typingMessage.remove();
+    
+    // Add AI response
+    const response = getAIResponse(question);
+    addMessage(response);
+    
+    // Optional: Call external AI API here
+    // try {
+    //   const response = await fetch('/api/ai-chat', {
+    //     method: 'POST',
+    //     headers: { 'Content-Type': 'application/json' },
+    //     body: JSON.stringify({ question, context: 'clinic-management' })
+    //   });
+    //   const data = await response.json();
+    //   addMessage(data.answer);
+    // } catch(error) {
+    //   addMessage('<p>عذراً، حدث خطأ في الاتصال. جرب مرة أخرى.</p>');
+    // }
+  }
+  
+  // Global click handler for closing AI chat
+  document.addEventListener('click', (e) => {
+    const aiModal = document.getElementById('aiChatModal');
+    const aiButton = document.getElementById('aiChatButton');
+    
+    if(aiChatVisible && !aiModal.contains(e.target) && !aiButton.contains(e.target)){
+      toggleAIChat();
+    }
+  });
+
+  // ======= PERMISSION SYSTEM INTEGRATION =======
+  // Global checkAction function that uses the global permission manager from permissions.js
+  function checkAction(action, type = null) {
+    if (!window.permissionManager) {
+      console.warn('Permission manager not loaded yet');
+      return true; // Allow by default if not loaded
+    }
+    return window.permissionManager.checkAction(action, type);
+  }
+  
+  // Initialize permission manager after login
+  function initializePermissionManager() {
+    if (window.permissionManager) {
+      // Reset permission manager for current user
+      const currentUserId = localStorage.getItem('currentUserId');
+      window.permissionManager.setCurrentUser(currentUserId);
+      window.permissionManager.initializePermissionChecks();
+      console.log('Permission manager initialized for user:', currentUserId);
+    } else {
+      console.error('Permission manager not available - make sure permissions.js is loaded');
+    }
+  }
+
+  // ======= INIT =======
+  if(localStorage.getItem('auth')==='1'){ 
+    startApp(); 
+    // Initialize permission manager after login
+    setTimeout(() => {
+      initializePermissionManager();
+    }, 100);
+  } else { 
+    document.getElementById('loginScreen').style.display='grid'; 
+  }
+</script>
+
+<!-- Permission Management System -->
+<script src="permissions.js"></script>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<!-- Firebase Configuration and Service -->
+<script src="firebase-config.js"></script>
+<script src="firebase-service.js"></script>
+<script src="realtime-sync.js"></script>
+
+</body>
+</html>

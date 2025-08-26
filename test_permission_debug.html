@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تشخيص نظام الصلاحيات - Permission System Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .pass { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .fail { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .warning { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        button { margin: 5px; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-warning { background: #ffc107; color: black; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 5px; overflow-x: auto; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <h1>تشخيص نظام الصلاحيات - Permission System Debug</h1>
+    
+    <div id="results"></div>
+    
+    <div class="section">
+        <h2>1. إعداد البيئة - Environment Setup</h2>
+        <button class="btn-primary" onclick="setupTestEnvironment()">إعداد بيئة الاختبار</button>
+        <button class="btn-success" onclick="createTestUser()">إنشاء مستخدم تجريبي محدود</button>
+        <button class="btn-warning" onclick="simulateLogin()">محاكاة تسجيل الدخول</button>
+    </div>
+    
+    <div class="section">
+        <h2>2. فحص النظام - System Check</h2>
+        <button class="btn-primary" onclick="checkSystemStatus()">فحص حالة النظام</button>
+        <button class="btn-primary" onclick="debugPermissionFlow()">تتبع تدفق الصلاحيات</button>
+        <button class="btn-primary" onclick="testPermissionLimits()">اختبار حدود الصلاحيات</button>
+    </div>
+    
+    <div class="section">
+        <h2>3. بيانات التشخيص - Debug Data</h2>
+        <button class="btn-warning" onclick="showStorageData()">عرض بيانات التخزين</button>
+        <button class="btn-warning" onclick="showUserPermissions()">عرض صلاحيات المستخدم</button>
+        <button class="btn-danger" onclick="clearAllData()">مسح جميع البيانات</button>
+    </div>
+    
+    <script src="permissions.js"></script>
+    <script>
+        const resultsDiv = document.getElementById('results');
+        
+        function addResult(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.innerHTML = `<strong>${new Date().toLocaleTimeString()}:</strong> ${message}`;
+            resultsDiv.appendChild(div);
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+        
+        // Hash function (same as control panel)
+        async function hash(str) {
+            if (window.crypto?.subtle) {
+                const enc = new TextEncoder().encode(str);
+                const buf = await crypto.subtle.digest('SHA-256', enc);
+                return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+            } else {
+                let h=0; for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i); h|=0} return 'fallback_'+Math.abs(h)
+            }
+        }
+        
+        // Setup test environment
+        async function setupTestEnvironment() {
+            addResult('🚀 بدء إعداد بيئة الاختبار...', 'info');
+            
+            // Create clinic data structure
+            const testData = {
+                doctors: [
+                    { id: 1, name: 'د. أحمد محمد', spec: 'باطنة', phone: '01000000001' },
+                    { id: 2, name: 'د. فاطمة علي', spec: 'أطفال', phone: '01000000002' }
+                ],
+                patients: [
+                    { id: 1, name: 'محمد أحمد', phone: '01111111111', age: 30 },
+                    { id: 2, name: 'فاطمة محمد', phone: '01222222222', age: 25 },
+                    { id: 3, name: 'أحمد علي', phone: '01333333333', age: 40 }
+                ],
+                appointments: [],
+                invoices: [],
+                drugs: []
+            };
+            
+            localStorage.setItem('clinic-demo-v1', JSON.stringify(testData));
+            addResult('✅ تم إنشاء بيانات العيادة التجريبية', 'pass');
+        }
+        
+        // Create test user with limited permissions
+        async function createTestUser() {
+            const testUser = {
+                id: 'test_limited_user',
+                email: 'limited@test.com',
+                passwordHash: await hash('test123'),
+                role: 'user',
+                active: true,
+                createdAt: new Date().toISOString(),
+                permissions: {
+                    limits: {
+                        maxDoctors: 3,      // Limited to 3 doctors
+                        maxPatients: 5,     // Limited to 5 patients
+                        maxAppointments: 10,
+                        maxInvoices: 8,
+                        maxDrugs: 15,
+                        maxDataSize: 100
+                    },
+                    features: {
+                        canExportData: false,
+                        canUseReports: true,
+                        canManageUsers: false,
+                        canAccessAI: true,
+                        canModifySettings: false,
+                        canViewFinancials: true,
+                        canDeleteData: false,
+                        canBackupRestore: false
+                    },
+                    timeRestrictions: {
+                        expiryDate: null,
+                        allowedHoursFrom: '08:00',
+                        allowedHoursTo: '18:00'
+                    }
+                }
+            };
+            
+            const users = JSON.parse(localStorage.getItem('clinic_users') || '[]');
+            const existingIndex = users.findIndex(u => u.id === testUser.id);
+            if (existingIndex >= 0) {
+                users[existingIndex] = testUser;
+            } else {
+                users.push(testUser);
+            }
+            localStorage.setItem('clinic_users', JSON.stringify(users));
+            
+            addResult('✅ تم إنشاء مستخدم تجريبي محدود الصلاحيات', 'pass');
+            addResult(`📋 الحدود: 3 أطباء، 5 مرضى، لا يمكنه التصدير أو الحذف`, 'info');
+        }
+        
+        // Simulate login
+        async function simulateLogin() {
+            localStorage.setItem('auth', '1');
+            localStorage.setItem('currentUserId', 'test_limited_user');
+            localStorage.setItem('currentUserEmail', 'limited@test.com');
+            localStorage.setItem('currentUserRole', 'user');
+            
+            addResult('✅ تم محاكاة تسجيل الدخول للمستخدم المحدود', 'pass');
+            
+            // Initialize permission manager like in the control panel
+            if (window.permissionManager) {
+                window.permissionManager.setCurrentUser('test_limited_user');
+                addResult('✅ تم تحديث مدير الصلاحيات للمستخدم الحالي', 'pass');
+            } else {
+                addResult('❌ مدير الصلاحيات غير متوفر', 'fail');
+            }
+        }
+        
+        // Check system status
+        function checkSystemStatus() {
+            addResult('🔍 فحص حالة النظام...', 'info');
+            
+            // Check if permissions.js is loaded
+            if (typeof PermissionManager !== 'undefined') {
+                addResult('✅ تم تحميل PermissionManager class', 'pass');
+            } else {
+                addResult('❌ PermissionManager class غير متوفر', 'fail');
+                return;
+            }
+            
+            // Check global permission manager
+            if (window.permissionManager) {
+                addResult('✅ مدير الصلاحيات العام متوفر', 'pass');
+            } else {
+                addResult('❌ مدير الصلاحيات العام غير متوفر', 'fail');
+            }
+            
+            // Check global functions
+            if (typeof window.checkAction === 'function') {
+                addResult('✅ دالة checkAction العامة متوفرة', 'pass');
+            } else {
+                addResult('❌ دالة checkAction العامة غير متوفرة', 'fail');
+            }
+            
+            // Check user data
+            const currentUserId = localStorage.getItem('currentUserId');
+            if (currentUserId) {
+                addResult(`✅ معرف المستخدم الحالي: ${currentUserId}`, 'pass');
+            } else {
+                addResult('⚠️ لا يوجد مستخدم مسجل حالياً', 'warning');
+            }
+            
+            // Check user permissions
+            const users = JSON.parse(localStorage.getItem('clinic_users') || '[]');
+            const currentUser = users.find(u => u.id === currentUserId || u.email === currentUserId);
+            if (currentUser) {
+                addResult('✅ تم العثور على بيانات المستخدم الحالي', 'pass');
+                if (currentUser.permissions) {
+                    addResult('✅ المستخدم لديه صلاحيات محددة', 'pass');
+                } else {
+                    addResult('⚠️ المستخدم ليس لديه صلاحيات محددة', 'warning');
+                }
+            } else {
+                addResult('❌ لم يتم العثور على بيانات المستخدم الحالي', 'fail');
+            }
+        }
+        
+        // Debug permission flow
+        function debugPermissionFlow() {
+            addResult('🔍 تتبع تدفق الصلاحيات...', 'info');
+            
+            if (!window.permissionManager) {
+                addResult('❌ مدير الصلاحيات غير متوفر للتشخيص', 'fail');
+                return;
+            }
+            
+            const currentUserId = localStorage.getItem('currentUserId');
+            addResult(`1. معرف المستخدم الحالي: ${currentUserId}`, 'info');
+            
+            // Check permission loading
+            const permissions = window.permissionManager.userPermissions;
+            if (permissions) {
+                addResult('2. ✅ تم تحميل صلاحيات المستخدم بنجاح', 'pass');
+                addResult(`3. حدود المستخدم: ${JSON.stringify(permissions.limits, null, 2)}`, 'info');
+            } else {
+                addResult('2. ❌ فشل في تحميل صلاحيات المستخدم', 'fail');
+                return;
+            }
+            
+            // Test limit checking
+            const doctorLimit = window.permissionManager.canAddMore('doctors');
+            addResult(`4. فحص حد الأطباء: مسموح=${doctorLimit.allowed}, حالي=${doctorLimit.current}, حد=${doctorLimit.limit}`, 
+                      doctorLimit.allowed ? 'pass' : 'warning');
+            
+            // Test action checking
+            const canAddDoctor = window.checkAction('add', 'doctors');
+            addResult(`5. دالة checkAction للأطباء: ${canAddDoctor}`, canAddDoctor ? 'pass' : 'fail');
+            
+            const canExport = window.checkAction('export');
+            addResult(`6. دالة checkAction للتصدير: ${canExport}`, canExport ? 'pass' : 'warning');
+        }
+        
+        // Test permission limits
+        function testPermissionLimits() {
+            addResult('🧪 اختبار حدود الصلاحيات...', 'info');
+            
+            if (!window.permissionManager) {
+                addResult('❌ مدير الصلاحيات غير متوفر للاختبار', 'fail');
+                return;
+            }
+            
+            // Get current data
+            const clinicData = JSON.parse(localStorage.getItem('clinic-demo-v1') || '{}');
+            const currentDoctors = clinicData.doctors ? clinicData.doctors.length : 0;
+            const currentPatients = clinicData.patients ? clinicData.patients.length : 0;
+            
+            addResult(`الأطباء الحاليون: ${currentDoctors}`, 'info');
+            addResult(`المرضى الحاليون: ${currentPatients}`, 'info');
+            
+            // Test doctor limit (limit is 3)
+            const doctorCheck = window.checkAction('add', 'doctors');
+            if (currentDoctors >= 3 && doctorCheck) {
+                addResult('❌ خطأ: السماح بإضافة أطباء رغم الوصول للحد الأقصى!', 'fail');
+            } else if (currentDoctors >= 3 && !doctorCheck) {
+                addResult('✅ صحيح: منع إضافة أطباء عند الوصول للحد الأقصى', 'pass');
+            } else if (currentDoctors < 3 && doctorCheck) {
+                addResult('✅ صحيح: السماح بإضافة أطباء عند عدم الوصول للحد', 'pass');
+            } else {
+                addResult('❌ خطأ: منع إضافة أطباء رغم عدم الوصول للحد!', 'fail');
+            }
+            
+            // Test patient limit (limit is 5)
+            const patientCheck = window.checkAction('add', 'patients');
+            if (currentPatients >= 5 && patientCheck) {
+                addResult('❌ خطأ: السماح بإضافة مرضى رغم الوصول للحد الأقصى!', 'fail');
+            } else if (currentPatients >= 5 && !patientCheck) {
+                addResult('✅ صحيح: منع إضافة مرضى عند الوصول للحد الأقصى', 'pass');
+            } else if (currentPatients < 5 && patientCheck) {
+                addResult('✅ صحيح: السماح بإضافة مرضى عند عدم الوصول للحد', 'pass');
+            } else {
+                addResult('❌ خطأ: منع إضافة مرضى رغم عدم الوصول للحد!', 'fail');
+            }
+            
+            // Test export permission (should be false)
+            const exportCheck = window.checkAction('export');
+            if (exportCheck) {
+                addResult('❌ خطأ: السماح بالتصدير رغم عدم وجود صلاحية!', 'fail');
+            } else {
+                addResult('✅ صحيح: منع التصدير لعدم وجود صلاحية', 'pass');
+            }
+        }
+        
+        // Show storage data
+        function showStorageData() {
+            addResult('📊 عرض بيانات التخزين...', 'info');
+            
+            const users = localStorage.getItem('clinic_users');
+            const clinicData = localStorage.getItem('clinic-demo-v1');
+            const currentUserId = localStorage.getItem('currentUserId');
+            
+            addResult(`<pre>المستخدمون:\n${JSON.stringify(JSON.parse(users || '[]'), null, 2)}</pre>`, 'info');
+            addResult(`<pre>بيانات العيادة:\n${JSON.stringify(JSON.parse(clinicData || '{}'), null, 2)}</pre>`, 'info');
+            addResult(`معرف المستخدم الحالي: ${currentUserId}`, 'info');
+        }
+        
+        // Show user permissions
+        function showUserPermissions() {
+            if (!window.permissionManager) {
+                addResult('❌ مدير الصلاحيات غير متوفر', 'fail');
+                return;
+            }
+            
+            const permissions = window.permissionManager.userPermissions;
+            if (permissions) {
+                addResult(`<pre>صلاحيات المستخدم:\n${JSON.stringify(permissions, null, 2)}</pre>`, 'info');
+                
+                const summary = window.permissionManager.getPermissionSummary();
+                addResult(`<pre>ملخص الصلاحيات:\n${JSON.stringify(summary, null, 2)}</pre>`, 'info');
+            } else {
+                addResult('⚠️ لا توجد صلاحيات للمستخدم الحالي', 'warning');
+            }
+        }
+        
+        // Clear all test data
+        function clearAllData() {
+            if (confirm('هل أنت متأكد من مسح جميع البيانات؟')) {
+                localStorage.removeItem('clinic_users');
+                localStorage.removeItem('clinic-demo-v1');
+                localStorage.removeItem('auth');
+                localStorage.removeItem('currentUserId');
+                localStorage.removeItem('currentUserEmail');
+                localStorage.removeItem('currentUserRole');
+                
+                addResult('🗑️ تم مسح جميع البيانات', 'warning');
+                
+                setTimeout(() => {
+                    resultsDiv.innerHTML = '';
+                }, 2000);
+            }
+        }
+        
+        // Initialize
+        window.onload = () => {
+            addResult('🚀 مرحباً بك في أداة تشخيص نظام الصلاحيات', 'info');
+            addResult('📝 ابدأ بإعداد بيئة الاختبار، ثم إنشاء مستخدم تجريبي، ثم محاكاة تسجيل الدخول', 'info');
+            
+            setTimeout(() => {
+                checkSystemStatus();
+            }, 1000);
+        };
+    </script>
+</body>
+</html>

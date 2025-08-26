@@ -1,0 +1,3473 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحكم الأدمن - نظام إدارة العيادة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-/FZKKG6KOC8A1j7U9C9v1mL0GCC7QqM6yXv8Vw6iD/1r4w7jzj1d5n19oYw5r9hC1l2C7qg0m0QqB1iX8J3Gxg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Cairo:wght@300;400;500;600;700&display=swap');
+    :root {
+      --primary: #3b82f6;
+      --primary-dark: #1e40af;
+      --secondary: #8b5cf6;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --surface: #ffffff;
+      --background: #f8fafc;
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --spacing: 1rem;
+    }
+    
+    * { 
+      font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+      scroll-behavior: smooth;
+    }
+    
+    body {
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      min-height: 100vh;
+    }
+    
+    /* Professional Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    
+    @keyframes slideInTop {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+    
+    @keyframes bounceIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      70% { transform: scale(1.05); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    @keyframes shimmer {
+      0% { background-position: -200px 0; }
+      100% { background-position: calc(200px + 100%) 0; }
+    }
+    
+    .fade-in { animation: fadeIn 0.6s ease-out forwards; }
+    .slide-in-left { animation: slideInLeft 0.6s ease-out forwards; }
+    .slide-in-right { animation: slideInRight 0.6s ease-out forwards; }
+    .slide-in-top { animation: slideInTop 0.6s ease-out forwards; }
+    .bounce-in { animation: bounceIn 0.7s ease-out forwards; }
+    .pulse { animation: pulse 2s infinite; }
+    .shimmer {
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      background-size: 200px 100%;
+      animation: shimmer 1.5s infinite;
+    }
+    
+    /* Professional Card Styles */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--primary);
+    }
+    
+    .card:hover::before {
+      opacity: 1;
+    }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    /* Modern Button Enhancements */
+    .btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+      letter-spacing: 0.025em;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+    
+    .btn:hover::before {
+      left: 100%;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn:active {
+      transform: translateY(0);
+      transition: transform 0.1s;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+    }
+    
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--secondary), #7c3aed);
+      color: white;
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, var(--success), #059669);
+      color: white;
+    }
+    
+    .btn-warning {
+      background: linear-gradient(135deg, var(--warning), #d97706);
+      color: white;
+    }
+    
+    .btn-danger {
+      background: linear-gradient(135deg, var(--error), #dc2626);
+      color: white;
+    }
+    
+    /* Professional Table Enhancements */
+    .table-container {
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    table th {
+      background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+      font-weight: 600;
+      padding: 16px;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      border-bottom: 2px solid var(--border);
+    }
+    
+    table td {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.2s ease;
+    }
+    
+    tr:hover td {
+      background-color: #f8fafc;
+    }
+    
+    tr:last-child td {
+      border-bottom: none;
+    }
+    
+    /* Professional Modal Enhancements */
+    .modal-overlay {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.5);
+    }
+    
+    .modal-content {
+      transform: scale(0.9) translateY(20px);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+    }
+    
+    .modal-overlay.show {
+      opacity: 1;
+    }
+    
+    .modal-overlay.show .modal-content {
+      transform: scale(1) translateY(0);
+    }
+    
+    /* Notification System */
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      padding: 16px 20px;
+      border-radius: var(--radius-sm);
+      color: white;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      transform: translateX(400px);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      max-width: 400px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .notification.show {
+      transform: translateX(0);
+    }
+    
+    .notification.success {
+      background: linear-gradient(135deg, var(--success), #059669);
+    }
+    
+    .notification.error {
+      background: linear-gradient(135deg, var(--error), #dc2626);
+    }
+    
+    .notification.warning {
+      background: linear-gradient(135deg, var(--warning), #d97706);
+    }
+    
+    .notification.info {
+      background: linear-gradient(135deg, var(--accent), #0891b2);
+    }
+    
+    /* Professional Tab Enhancements */
+    .tab-btn {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-sm);
+    }
+    
+    .tab-btn::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: translateX(-50%);
+      border-radius: 2px;
+    }
+    
+    .tab-btn.active::before {
+      width: 100%;
+    }
+    
+    .tab-btn:hover {
+      background: rgba(59, 130, 246, 0.1);
+    }
+    
+    /* Enhanced Stats Cards */
+    .stats-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--surface), #f8fafc);
+      border: 1px solid var(--border);
+    }
+    
+    .stats-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+    }
+    
+    .stats-card .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+    }
+    
+    /* Form Enhancements */
+    .form-input {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      transition: all 0.2s ease;
+      background: var(--surface);
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    /* Professional Dark Mode */
+    .dark {
+      --surface: #1e293b;
+      --background: #0f172a;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --border: #334155;
+      --primary: #60a5fa;
+      --primary-dark: #3b82f6;
+    }
+    
+    .dark body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: var(--text-primary);
+    }
+    
+    .dark .card {
+      background: var(--surface);
+      border-color: var(--border);
+    }
+    
+    .dark .table-container {
+      background: var(--surface);
+      border-color: var(--border);
+    }
+    
+    .dark table th {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+    
+    .dark table td {
+      border-color: var(--border);
+    }
+    
+    .dark tr:hover td {
+      background-color: #334155;
+    }
+    
+    /* Loading States */
+    .loading {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .loading::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      animation: shimmer 1.5s infinite;
+    }
+    
+    .spinner {
+      border: 3px solid rgba(59, 130, 246, 0.1);
+      border-radius: 50%;
+      border-top: 3px solid var(--primary);
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+    }
+    
+    /* Mobile Responsiveness & Touch Enhancements */
+    @media (max-width: 768px) {
+      .card {
+        margin: 0.5rem;
+        border-radius: 8px;
+      }
+      
+      .stats-card {
+        padding: 1rem;
+      }
+      
+      .table-container {
+        font-size: 0.875rem;
+      }
+      
+      .btn {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+      }
+      
+      .notification {
+        right: 10px;
+        left: 10px;
+        max-width: none;
+        transform: translateY(-100px);
+      }
+      
+      .notification.show {
+        transform: translateY(0);
+      }
+      
+      .modal-content {
+        margin: 1rem;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+      
+      .tab-btn {
+        padding: 0.5rem;
+        font-size: 0.875rem;
+      }
+      
+      .form-input {
+        padding: 0.75rem;
+      }
+    }
+    
+    @media (max-width: 640px) {
+      .stats-card .stat-icon {
+        width: 40px;
+        height: 40px;
+      }
+      
+      .text-3xl {
+        font-size: 1.5rem;
+      }
+      
+      .grid {
+        gap: 0.75rem;
+      }
+      
+      .p-6 {
+        padding: 1rem;
+      }
+      
+      .gap-6 {
+        gap: 1rem;
+      }
+    }
+    
+    /* Touch-friendly interactions */
+    @media (hover: none) {
+      .btn:hover {
+        transform: none;
+      }
+      
+      .card:hover {
+        transform: none;
+      }
+      
+      .tab-btn:hover {
+        background: rgba(59, 130, 246, 0.1);
+      }
+    }
+    
+    /* Accessibility Improvements */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    
+    .focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    
+    .btn:focus-visible,
+    .form-input:focus-visible,
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    
+    /* Keyboard navigation indicators */
+    .keyboard-user .btn:focus,
+    .keyboard-user .tab-btn:focus,
+    .keyboard-user input:focus,
+    .keyboard-user select:focus {
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+    }
+    
+    /* High contrast mode support */
+    @media (prefers-contrast: high) {
+      .card {
+        border: 2px solid var(--border);
+      }
+      
+      .btn {
+        border: 2px solid currentColor;
+      }
+    }
+    
+    /* Reduced motion support */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <!-- Notification Container -->
+  <div id="notificationContainer"></div>
+  
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-lg p-6 flex items-center gap-3">
+      <div class="spinner"></div>
+      <span class="text-gray-700">جاري التحميل...</span>
+    </div>
+  </div>
+  
+  <div class="max-w-7xl mx-auto p-4">
+    <!-- Enhanced Header -->
+    <div class="glass-card card p-6 mb-8 fade-in">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="slide-in-left">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+              <i class="fas fa-chart-line text-white text-xl"></i>
+            </div>
+            <div>
+              <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100">
+                لوحة تحكم الأدمن
+              </h1>
+              <p class="text-gray-500 dark:text-gray-400 text-sm">
+                إدارة النظام والمستخدمين والبيانات بشكل احترافي
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 slide-in-right">
+          <button id="themeToggle" class="btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200">
+            <i class="fas fa-moon dark:fas fa-sun"></i>
+            <span class="hidden sm:inline">الوضع الليلي</span>
+          </button>
+          <a href="Control panel.html" class="btn px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600">
+            <i class="fas fa-user"></i>
+            <span class="hidden sm:inline">لوحة المستخدمين</span>
+          </a>
+          <button id="logoutBtn" class="btn btn-danger px-4 py-2 rounded-lg">
+            <i class="fas fa-sign-out-alt"></i>
+            <span class="hidden sm:inline">تسجيل الخروج</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enhanced Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="stats-card card p-6 slide-in-top" style="animation-delay: 0.1s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="stat-icon bg-blue-100 dark:bg-blue-900">
+            <i class="fas fa-users text-blue-600 dark:text-blue-400 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-gray-500 dark:text-gray-400 text-sm font-medium">المستخدمون</div>
+            <div id="statUsers" class="text-3xl font-bold text-gray-800 dark:text-gray-100">0</div>
+          </div>
+        </div>
+        <div class="flex items-center text-sm">
+          <i class="fas fa-arrow-up text-green-500 mr-1"></i>
+          <span class="text-green-500 font-medium">+12%</span>
+          <span class="text-gray-500 dark:text-gray-400 mr-2">هذا الشهر</span>
+        </div>
+      </div>
+      
+      <div class="stats-card card p-6 slide-in-top" style="animation-delay: 0.2s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="stat-icon bg-green-100 dark:bg-green-900">
+            <i class="fas fa-procedures text-green-600 dark:text-green-400 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-gray-500 dark:text-gray-400 text-sm font-medium">المرضى</div>
+            <div id="statPatients" class="text-3xl font-bold text-gray-800 dark:text-gray-100">0</div>
+          </div>
+        </div>
+        <div class="flex items-center text-sm">
+          <i class="fas fa-arrow-up text-green-500 mr-1"></i>
+          <span class="text-green-500 font-medium">+8%</span>
+          <span class="text-gray-500 dark:text-gray-400 mr-2">هذا الشهر</span>
+        </div>
+      </div>
+      
+      <div class="stats-card card p-6 slide-in-top" style="animation-delay: 0.3s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="stat-icon bg-yellow-100 dark:bg-yellow-900">
+            <i class="fas fa-calendar-check text-yellow-600 dark:text-yellow-400 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-gray-500 dark:text-gray-400 text-sm font-medium">المواعيد النشطة</div>
+            <div id="statAppointments" class="text-3xl font-bold text-gray-800 dark:text-gray-100">0</div>
+          </div>
+        </div>
+        <div class="flex items-center text-sm">
+          <i class="fas fa-arrow-up text-green-500 mr-1"></i>
+          <span class="text-green-500 font-medium">+15%</span>
+          <span class="text-gray-500 dark:text-gray-400 mr-2">هذا الأسبوع</span>
+        </div>
+      </div>
+      
+      <div class="stats-card card p-6 slide-in-top" style="animation-delay: 0.4s">
+        <div class="flex items-center justify-between mb-4">
+          <div class="stat-icon bg-purple-100 dark:bg-purple-900">
+            <i class="fas fa-coins text-purple-600 dark:text-purple-400 text-xl"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-gray-500 dark:text-gray-400 text-sm font-medium">شهور الإيرادات</div>
+            <div id="statRevenueMonths" class="text-3xl font-bold text-gray-800 dark:text-gray-100">0</div>
+          </div>
+        </div>
+        <div class="flex items-center text-sm">
+          <i class="fas fa-arrow-up text-green-500 mr-1"></i>
+          <span class="text-green-500 font-medium">+5%</span>
+          <span class="text-gray-500 dark:text-gray-400 mr-2">هذا الشهر</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Analytics Dashboard -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+      <div class="card p-6 fade-in">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100">إحصائيات المستخدمين</h3>
+          <select id="userStatsRange" class="form-input text-sm">
+            <option value="7">آخر 7 أيام</option>
+            <option value="30">آخر 30 يوم</option>
+            <option value="90">آخر 90 يوم</option>
+          </select>
+        </div>
+        <div class="h-64">
+          <canvas id="userChart"></canvas>
+        </div>
+      </div>
+      
+      <div class="card p-6 fade-in">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100">توزيع المشتركين</h3>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 bg-green-500 rounded-full"></span>
+            <span class="text-sm text-gray-600 dark:text-gray-400">نشط</span>
+            <span class="w-3 h-3 bg-gray-400 rounded-full ml-2"></span>
+            <span class="text-sm text-gray-600 dark:text-gray-400">غير نشط</span>
+          </div>
+        </div>
+        <div class="h-64">
+          <canvas id="subscriberChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enhanced Navigation Tabs -->
+    <div class="card p-2 mb-8 fade-in">
+      <div class="flex flex-wrap gap-2">
+        <button data-tab="dashboard" class="tab-btn active btn px-6 py-3 rounded-lg bg-blue-600 text-white font-medium">
+          <i class="fas fa-chart-pie"></i>
+          <span class="hidden sm:inline">لوحة القيادة</span>
+        </button>
+        <button data-tab="users" class="tab-btn btn px-6 py-3 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600 font-medium">
+          <i class="fas fa-users-cog"></i>
+          <span class="hidden sm:inline">المستخدمون</span>
+        </button>
+        <button data-tab="subscribers" class="tab-btn btn px-6 py-3 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600 font-medium">
+          <i class="fas fa-user-check"></i>
+          <span class="hidden sm:inline">المشتركين</span>
+        </button>
+        <button data-tab="settings" class="tab-btn btn px-6 py-3 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600 font-medium">
+          <i class="fas fa-cog"></i>
+          <span class="hidden sm:inline">الإعدادات</span>
+        </button>
+        <button data-tab="logs" class="tab-btn btn px-6 py-3 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600 font-medium">
+          <i class="fas fa-history"></i>
+          <span class="hidden sm:inline">السجلات</span>
+        </button>
+        <button data-tab="exports" class="tab-btn btn px-6 py-3 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600 font-medium">
+          <i class="fas fa-file-export"></i>
+          <span class="hidden sm:inline">التصدير</span>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Dashboard Tab -->
+    <div id="tab-dashboard" class="tab card p-6 fade-in">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-3 mb-2">
+          <i class="fas fa-chart-pie text-blue-600"></i>
+          لوحة القيادة والتحليلات
+        </h2>
+        <p class="text-gray-600 dark:text-gray-400">نظرة شاملة على أداء العيادة والإحصائيات</p>
+      </div>
+      
+      <!-- Quick Actions -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg p-4 text-white">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-semibold">إجراءات سريعة</h3>
+              <p class="text-blue-100 text-sm">العمليات الشائعة</p>
+            </div>
+            <i class="fas fa-bolt text-2xl"></i>
+          </div>
+          <div class="flex gap-2 mt-4">
+            <button onclick="openUserModal()" class="bg-white bg-opacity-20 px-3 py-1 rounded text-sm hover:bg-opacity-30 transition">
+              <i class="fas fa-user-plus mr-1"></i>مستخدم جديد
+            </button>
+            <button onclick="openSubscriberModal()" class="bg-white bg-opacity-20 px-3 py-1 rounded text-sm hover:bg-opacity-30 transition">
+              <i class="fas fa-plus mr-1"></i>مشترك جديد
+            </button>
+          </div>
+        </div>
+        
+        <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-lg p-4 text-white">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-semibold">تقارير سريعة</h3>
+              <p class="text-green-100 text-sm">تصدير البيانات</p>
+            </div>
+            <i class="fas fa-chart-bar text-2xl"></i>
+          </div>
+          <div class="flex gap-2 mt-4">
+            <button onclick="exportPdfUsers()" class="bg-white bg-opacity-20 px-3 py-1 rounded text-sm hover:bg-opacity-30 transition">
+              <i class="fas fa-file-pdf mr-1"></i>PDF
+            </button>
+            <button onclick="exportCsv('users','users.csv')" class="bg-white bg-opacity-20 px-3 py-1 rounded text-sm hover:bg-opacity-30 transition">
+              <i class="fas fa-file-csv mr-1"></i>CSV
+            </button>
+          </div>
+        </div>
+        
+        <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg p-4 text-white">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-semibold">مراقبة النظام</h3>
+              <p class="text-purple-100 text-sm">حالة الخوادم</p>
+            </div>
+            <i class="fas fa-server text-2xl"></i>
+          </div>
+          <div class="flex items-center mt-4">
+            <div class="w-2 h-2 bg-green-400 rounded-full mr-2"></div>
+            <span class="text-purple-100 text-sm">فعال ويعمل بشكل طبيعي</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Recent Activities -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+          <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">الأنشطة الأخيرة</h3>
+          <div id="recentActivities" class="space-y-3">
+            <!-- Recent activities will be populated here -->
+          </div>
+        </div>
+        
+        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+          <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">ملخص اليوم</h3>
+          <div class="space-y-4">
+            <div class="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900 rounded-lg">
+              <div class="flex items-center gap-3">
+                <i class="fas fa-user-plus text-blue-600 dark:text-blue-400"></i>
+                <span class="text-gray-700 dark:text-gray-300">مستخدمون جدد</span>
+              </div>
+              <span id="todayNewUsers" class="font-semibold text-blue-600 dark:text-blue-400">0</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-green-50 dark:bg-green-900 rounded-lg">
+              <div class="flex items-center gap-3">
+                <i class="fas fa-calendar-check text-green-600 dark:text-green-400"></i>
+                <span class="text-gray-700 dark:text-gray-300">مواعيد مكتملة</span>
+              </div>
+              <span id="todayCompletedAppointments" class="font-semibold text-green-600 dark:text-green-400">0</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-yellow-50 dark:bg-yellow-900 rounded-lg">
+              <div class="flex items-center gap-3">
+                <i class="fas fa-clock text-yellow-600 dark:text-yellow-400"></i>
+                <span class="text-gray-700 dark:text-gray-300">مواعيد قادمة</span>
+              </div>
+              <span id="todayUpcomingAppointments" class="font-semibold text-yellow-600 dark:text-yellow-400">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENHANCED USERS PANEL -->
+    <div id="tab-users" class="tab hidden card p-6 fade-in">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-3 mb-2">
+            <i class="fas fa-users text-blue-600"></i>
+            إدارة المستخدمين
+          </h2>
+          <p class="text-gray-600 dark:text-gray-400 text-sm">إدارة حسابات المستخدمين وصلاحياتهم</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnBulkActions" class="btn btn-secondary px-4 py-2 rounded-lg" onclick="toggleBulkMode()">
+            <i class="fas fa-check-square"></i>
+            <span class="hidden sm:inline">عمليات جماعية</span>
+          </button>
+          <button id="btnNewUser" class="btn btn-primary px-4 py-2 rounded-lg">
+            <i class="fas fa-plus"></i>
+            <span class="hidden sm:inline">مستخدم جديد</span>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Advanced Filters -->
+      <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="relative">
+            <input id="userSearch" placeholder="بحث بالبريد..." class="form-input w-full pr-10" />
+            <i class="fas fa-search absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+          </div>
+          <select id="userStatusFilter" class="form-input">
+            <option value="">جميع الحالات</option>
+            <option value="active">نشط</option>
+            <option value="inactive">غير نشط</option>
+          </select>
+          <select id="userSortBy" class="form-input">
+            <option value="createdAt">تاريخ الإنشاء</option>
+            <option value="email">البريد الإلكتروني</option>
+            <option value="lastLogin">آخر تسجيل دخول</option>
+          </select>
+          <div class="flex gap-2">
+            <button onclick="resetFilters()" class="btn bg-gray-500 text-white px-3 py-2 rounded-lg flex-1">
+              <i class="fas fa-undo"></i>
+              <span class="hidden sm:inline">إعادة تعيين</span>
+            </button>
+            <button onclick="refreshUsers()" class="btn btn-primary px-3 py-2 rounded-lg flex-1">
+              <i class="fas fa-sync-alt"></i>
+              <span class="hidden sm:inline">تحديث</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Bulk Actions Bar -->
+      <div id="bulkActionsBar" class="hidden bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700 rounded-lg p-4 mb-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="text-blue-700 dark:text-blue-300 font-medium">
+              <span id="selectedCount">0</span> عنصر محدد
+            </span>
+            <button onclick="selectAllUsers()" class="text-blue-600 dark:text-blue-400 hover:underline text-sm">تحديد الكل</button>
+            <button onclick="clearSelection()" class="text-blue-600 dark:text-blue-400 hover:underline text-sm">إلغاء التحديد</button>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="bulkActivateUsers()" class="btn btn-success px-3 py-1 rounded text-sm">
+              <i class="fas fa-check"></i> تفعيل
+            </button>
+            <button onclick="bulkDeactivateUsers()" class="btn btn-warning px-3 py-1 rounded text-sm">
+              <i class="fas fa-pause"></i> إيقاف
+            </button>
+            <button onclick="bulkDeleteUsers()" class="btn btn-danger px-3 py-1 rounded text-sm">
+              <i class="fas fa-trash"></i> حذف
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Export Options -->
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button class="btn btn-success px-4 py-2 rounded-lg" onclick="exportCsv('users','users.csv')">
+          <i class="fas fa-file-csv"></i>
+          <span class="hidden sm:inline">CSV</span>
+        </button>
+        <button class="btn btn-success px-4 py-2 rounded-lg" onclick="exportExcel('users','users.xlsx')">
+          <i class="fas fa-file-excel"></i>
+          <span class="hidden sm:inline">Excel</span>
+        </button>
+        <button class="btn btn-danger px-4 py-2 rounded-lg" onclick="exportPdfUsers()">
+          <i class="fas fa-file-pdf"></i>
+          <span class="hidden sm:inline">PDF</span>
+        </button>
+      </div>
+      
+      <!-- Enhanced Table -->
+      <div class="table-container overflow-auto">
+        <table class="min-w-full">
+          <thead>
+            <tr class="text-right text-sm text-gray-500 dark:text-gray-400">
+              <th class="p-4">
+                <input type="checkbox" id="selectAllCheckbox" class="w-4 h-4 rounded" onchange="toggleSelectAll()" />
+              </th>
+              <th class="p-4 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700" onclick="sortUsers('email')">
+                البريد الإلكتروني
+                <i class="fas fa-sort ml-1"></i>
+              </th>
+              <th class="p-4">الحالة</th>
+              <th class="p-4 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700" onclick="sortUsers('createdAt')">
+                تاريخ الإنشاء
+                <i class="fas fa-sort ml-1"></i>
+              </th>
+              <th class="p-4">آخر نشاط</th>
+              <th class="p-4">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="usersTable"></tbody>
+        </table>
+      </div>
+      
+      <!-- Pagination -->
+      <div class="flex items-center justify-between mt-6">
+        <div class="text-sm text-gray-500 dark:text-gray-400">
+          عرض <span id="showingFrom">1</span>-<span id="showingTo">10</span> من <span id="totalUsers">0</span> مستخدم
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="itemsPerPage" class="form-input text-sm" onchange="changeItemsPerPage()">
+            <option value="10">10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+          <button id="prevPage" onclick="changePage(-1)" class="btn bg-gray-200 dark:bg-gray-700 px-3 py-1 rounded">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <span id="currentPage" class="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">1</span>
+          <button id="nextPage" onclick="changePage(1)" class="btn bg-gray-200 dark:bg-gray-700 px-3 py-1 rounded">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBSCRIBERS PANEL with subscription/renewal -->
+    <div id="tab-subscribers" class="tab hidden card bg-white shadow p-5 fade-in">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+        <h2 class="text-xl font-semibold flex items-center gap-2">
+          <i class="fas fa-user-check"></i>
+          إدارة المشتركين
+        </h2>
+        <button onclick="openSubscriberModal()" class="btn px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700">
+          <i class="fas fa-plus"></i>
+          إضافة مشترك
+        </button>
+      </div>
+      <div class="table-container overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">الاسم</th>
+              <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">البريد</th>
+              <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">الهاتف</th>
+              <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">الاشتراك</th>
+              <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">متبقي</th>
+              <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">نشط</th>
+              <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="subscribersTable" class="bg-white divide-y divide-gray-200"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SETTINGS PANEL -->
+    <div id="tab-settings" class="tab hidden card bg-white shadow p-5 fade-in">
+      <h2 class="text-xl font-semibold mb-5 flex items-center gap-2">
+        <i class="fas fa-cog"></i>
+        الإعدادات العامة
+      </h2>
+      <form id="settingsForm" class="space-y-5">
+        <div class="grid md:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-sm text-gray-700 mb-2">اسم العيادة</label>
+            <input id="clinicName" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="اسم العيادة" />
+          </div>
+          <div>
+            <label class="block text-sm text-gray-700 mb-2">رابط الشعار</label>
+            <input id="logoUrl" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="https://..." />
+          </div>
+          <div>
+            <label class="block text-sm text-gray-700 mb-2">العملة</label>
+            <input id="currency" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="SAR" />
+          </div>
+          <div>
+            <label class="block text-sm text-gray-700 mb-2">طرق الدفع (مفصولة بفواصل)</label>
+            <input id="payments" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Cash, Card" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input id="registrationOpen" type="checkbox" class="w-5 h-5 rounded focus:ring-blue-500" />
+          <span class="text-gray-700">السماح بتسجيل مستخدمين جدد</span>
+        </label>
+        <div class="flex justify-end">
+          <button type="submit" class="btn px-6 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">
+            <i class="fas fa-save"></i>
+            حفظ الإعدادات
+          </button>
+        </div>
+      </form>
+
+      <div class="h-px bg-gray-200 my-8"></div>
+
+      <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+        <i class="fas fa-user-shield"></i>
+        تغيير بيانات الأدمن
+      </h3>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm text-gray-700 mb-2">كلمة المرور الحالية</label>
+          <input id="adminCurrentPass" type="password" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="كلمة المرور الحالية" />
+        </div>
+        <div>
+          <label class="block text-sm text-gray-700 mb-2">بريد جديد (اختياري)</label>
+          <input id="adminNewEmail" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="بريد جديد (اختياري)" />
+        </div>
+        <div>
+          <label class="block text-sm text-gray-700 mb-2">كلمة مرور جديدة (اختياري)</label>
+          <input id="adminNewPass" type="password" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="كلمة مرور جديدة (اختياري)" />
+        </div>
+      </div>
+      <div class="mt-4">
+        <button id="btnUpdateAdmin" class="btn px-6 py-2 rounded-lg bg-purple-600 text-white hover:bg-purple-700">
+          <i class="fas fa-sync-alt"></i>
+          تحديث بيانات الأدمن
+        </button>
+      </div>
+    </div>
+
+    <!-- LOGS PANEL -->
+    <div id="tab-logs" class="tab hidden card bg-white shadow p-5 fade-in">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+        <h2 class="text-xl font-semibold flex items-center gap-2">
+          <i class="fas fa-history"></i>
+          سجلات الأنشطة
+        </h2>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div class="relative">
+            <input id="logSearch" placeholder="بحث" class="border rounded-lg px-4 py-2 pl-10 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+          </div>
+          <button id="btnClearLogs" class="btn px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700">
+            <i class="fas fa-trash"></i>
+            مسح السجلات
+          </button>
+        </div>
+      </div>
+      <div class="table-container overflow-auto">
+        <table class="min-w-full text-sm">
+          <thead>
+            <tr class="text-gray-500">
+              <th class="p-3">الوقت</th>
+              <th class="p-3">بواسطة</th>
+              <th class="p-3">الإجراء</th>
+              <th class="p-3">البيانات</th>
+            </tr>
+          </thead>
+          <tbody id="logsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EXPORTS PANEL -->
+    <div id="tab-exports" class="tab hidden card bg-white shadow p-5 fade-in">
+      <h2 class="text-xl font-semibold mb-5 flex items-center gap-2">
+        <i class="fas fa-file-export"></i>
+        تصدير البيانات
+      </h2>
+      <div class="grid md:grid-cols-2 gap-5">
+        <div class="space-y-4 p-5 rounded-lg border border-gray-200">
+          <div class="font-medium text-lg flex items-center gap-2">
+            <i class="fas fa-users text-blue-500"></i>
+            المستخدمون
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button class="btn px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700" onclick="exportCsv('users','users.csv')">
+              <i class="fas fa-file-csv"></i>
+              CSV
+            </button>
+            <button class="btn px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700" onclick="exportExcel('users','users.xlsx')">
+              <i class="fas fa-file-excel"></i>
+              Excel
+            </button>
+            <button class="btn px-4 py-2 rounded-lg bg-purple-600 text-white hover:bg-purple-700" onclick="exportPdfUsers()">
+              <i class="fas fa-file-pdf"></i>
+              PDF
+            </button>
+          </div>
+        </div>
+        <div class="space-y-4 p-5 rounded-lg border border-gray-200">
+          <div class="font-medium text-lg flex items-center gap-2">
+            <i class="fas fa-procedures text-green-500"></i>
+            المرضى/المواعيد/الفواتير
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button class="btn px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700" onclick="exportCsv('patients','patients.csv')">
+              <i class="fas fa-file-csv"></i>
+              Patients CSV
+            </button>
+            <button class="btn px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700" onclick="exportCsv('appointments','appointments.csv')">
+              <i class="fas fa-file-csv"></i>
+              Appointments CSV
+            </button>
+            <button class="btn px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700" onclick="exportCsv('invoices','invoices.csv')">
+              <i class="fas fa-file-csv"></i>
+              Invoices CSV
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subscriber Modal -->
+    <div id="subscriberModal" class="fixed inset-0 hidden z-50 modal-overlay bg-black bg-opacity-40 p-4 flex items-center justify-center">
+      <div class="modal-content bg-white w-full max-w-lg rounded-xl shadow-2xl">
+        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+          <h3 class="text-xl font-semibold text-gray-900 flex items-center gap-2">
+            <i class="fas fa-user-plus"></i>
+            إضافة / تعديل مشترك
+          </h3>
+          <button onclick="closeSubscriberModal()" class="text-gray-500 hover:text-gray-700 text-xl">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <form id="subscriberForm" class="p-6 space-y-5">
+          <input type="hidden" id="subscriberId" />
+          <div>
+            <label class="block text-sm text-gray-700 mb-2">الاسم</label>
+            <input id="subscriberName" type="text" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" required />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm text-gray-700 mb-2">البريد الإلكتروني</label>
+              <input id="subscriberEmail" type="email" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label class="block text-sm text-gray-700 mb-2">الهاتف</label>
+              <input id="subscriberPhone" type="tel" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm text-gray-700 mb-2">الحالة (اعتماد)</label>
+            <select id="subscriberStatus" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="موافَق عليه">موافَق عليه</option>
+              <option value="معلّق">معلّق</option>
+              <option value="مرفوض">مرفوض</option>
+            </select>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm text-gray-700 mb-2">مدة الاشتراك (أشهر)</label>
+              <select id="subscriberMonths" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="1">1</option>
+                <option value="3">3</option>
+                <option value="6">6</option>
+                <option value="12">12</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm text-gray-700 mb-2">نشط؟</label>
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input id="subscriberActive" type="checkbox" class="w-5 h-5 rounded text-blue-600 focus:ring-blue-500" checked />
+                <span>فعال</span>
+              </label>
+            </div>
+          </div>
+          <div id="subDatesInfo" class="text-sm text-gray-500"></div>
+          <div class="flex justify-end gap-3">
+            <button type="button" onclick="closeSubscriberModal()" class="btn px-5 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700">
+              <i class="fas fa-times"></i>
+              إلغاء
+            </button>
+            <button type="submit" class="btn px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white">
+              <i class="fas fa-save"></i>
+              حفظ
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Enhanced User Modal with Permissions -->
+    <div id="userModal" class="fixed inset-0 hidden z-50 modal-overlay bg-black bg-opacity-40 p-4 flex items-center justify-center">
+      <div class="modal-content bg-white w-full max-w-2xl rounded-xl shadow-2xl max-h-screen overflow-y-auto">
+        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+          <h3 class="text-xl font-semibold text-gray-900 flex items-center gap-2">
+            <i class="fas fa-user-shield"></i>
+            إضافة / تعديل مستخدم والصلاحيات
+          </h3>
+          <button onclick="closeUserModal()" class="text-gray-500 hover:text-gray-700 text-xl">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <form id="userForm" class="p-6 space-y-6">
+          <input type="hidden" id="userId" />
+          
+          <!-- Basic Information -->
+          <div class="bg-gray-50 p-4 rounded-lg">
+            <h4 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <i class="fas fa-user text-blue-600"></i>
+              المعلومات الأساسية
+            </h4>
+            <div class="grid md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm text-gray-700 mb-2">البريد الإلكتروني</label>
+                <input id="userEmail" type="email" required class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+              </div>
+              <div>
+                <label class="block text-sm text-gray-700 mb-2">كلمة المرور</label>
+                <input id="userPassword" type="password" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="اتركها فارغة للإبقاء على القديمة" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Permission Limits -->
+          <div class="bg-blue-50 p-4 rounded-lg">
+            <h4 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <i class="fas fa-shield-alt text-blue-600"></i>
+              حدود الصلاحيات والبيانات
+            </h4>
+            <div class="grid md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm text-gray-700 mb-2">
+                  <i class="fas fa-user-md text-green-600 ml-1"></i>
+                  الحد الأقصى للأطباء
+                </label>
+                <input id="maxDoctors" type="number" min="0" max="1000" value="10" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <p class="text-xs text-gray-500 mt-1">0 = غير محدود</p>
+              </div>
+              <div>
+                <label class="block text-sm text-gray-700 mb-2">
+                  <i class="fas fa-users text-blue-600 ml-1"></i>
+                  الحد الأقصى للمرضى
+                </label>
+                <input id="maxPatients" type="number" min="0" max="10000" value="100" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <p class="text-xs text-gray-500 mt-1">0 = غير محدود</p>
+              </div>
+              <div>
+                <label class="block text-sm text-gray-700 mb-2">
+                  <i class="fas fa-calendar-check text-purple-600 ml-1"></i>
+                  الحد الأقصى للمواعيد (شهرياً)
+                </label>
+                <input id="maxAppointments" type="number" min="0" max="5000" value="500" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <p class="text-xs text-gray-500 mt-1">0 = غير محدود</p>
+              </div>
+              <div>
+                <label class="block text-sm text-gray-700 mb-2">
+                  <i class="fas fa-file-invoice-dollar text-yellow-600 ml-1"></i>
+                  الحد الأقصى للفواتير (شهرياً)
+                </label>
+                <input id="maxInvoices" type="number" min="0" max="5000" value="300" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <p class="text-xs text-gray-500 mt-1">0 = غير محدود</p>
+              </div>
+              <div>
+                <label class="block text-sm text-gray-700 mb-2">
+                  <i class="fas fa-pills text-red-600 ml-1"></i>
+                  الحد الأقصى للأدوية
+                </label>
+                <input id="maxDrugs" type="number" min="0" max="2000" value="200" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <p class="text-xs text-gray-500 mt-1">0 = غير محدود</p>
+              </div>
+              <div>
+                <label class="block text-sm text-gray-700 mb-2">
+                  <i class="fas fa-database text-gray-600 ml-1"></i>
+                  الحد الأقصى لحجم البيانات (MB)
+                </label>
+                <input id="maxDataSize" type="number" min="0" max="5000" value="500" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                <p class="text-xs text-gray-500 mt-1">0 = غير محدود</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feature Permissions -->
+          <div class="bg-green-50 p-4 rounded-lg">
+            <h4 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <i class="fas fa-cogs text-green-600"></i>
+              صلاحيات الميزات
+            </h4>
+            <div class="grid md:grid-cols-2 gap-4">
+              <div class="space-y-3">
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input id="canExportData" type="checkbox" checked class="w-5 h-5 rounded text-blue-600 focus:ring-blue-500" />
+                  <div>
+                    <span class="text-sm font-medium text-gray-700">تصدير البيانات</span>
+                    <p class="text-xs text-gray-500">تصدير PDF/Excel/CSV</p>
+                  </div>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input id="canUseReports" type="checkbox" checked class="w-5 h-5 rounded text-blue-600 focus:ring-blue-500" />
+                  <div>
+                    <span class="text-sm font-medium text-gray-700">التقارير المتقدمة</span>
+                    <p class="text-xs text-gray-500">عرض وإنشاء التقارير</p>
+                  </div>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input id="canManageUsers" type="checkbox" class="w-5 h-5 rounded text-blue-600 focus:ring-blue-500" />
+                  <div>
+                    <span class="text-sm font-medium text-gray-700">إدارة المستخدمين</span>
+                    <p class="text-xs text-gray-500">إضافة وتعديل المستخدمين</p>
+                  </div>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input id="canAccessAI" type="checkbox" checked class="w-5 h-5 rounded text-blue-600 focus:ring-blue-500" />
+                  <div>
+                    <span class="text-sm font-medium text-gray-700">المساعد الذكي</span>
+                    <p class="text-xs text-gray-500">استخدام ميزات الذكاء الاصطناعي</p>
+                  </div>
+                </label>
+              </div>
+              <div class="space-y-3">
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input id="canModifySettings" type="checkbox" class="w-5 h-5 rounded text-blue-600 focus:ring-blue-500" />
+                  <div>
+                    <span class="text-sm font-medium text-gray-700">تعديل الإعدادات</span>
+                    <p class="text-xs text-gray-500">تغيير إعدادات العيادة</p>
+                  </div>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input id="canViewFinancials" type="checkbox" checked class="w-5 h-5 rounded text-blue-600 focus:ring-blue-500" />
+                  <div>
+                    <span class="text-sm font-medium text-gray-700">البيانات المالية</span>
+                    <p class="text-xs text-gray-500">عرض الفواتير والدخل</p>
+                  </div>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input id="canDeleteData" type="checkbox" class="w-5 h-5 rounded text-blue-600 focus:ring-blue-500" />
+                  <div>
+                    <span class="text-sm font-medium text-gray-700">حذف البيانات</span>
+                    <p class="text-xs text-gray-500">حذف المرضى والمواعيد</p>
+                  </div>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input id="canBackupRestore" type="checkbox" class="w-5 h-5 rounded text-blue-600 focus:ring-blue-500" />
+                  <div>
+                    <span class="text-sm font-medium text-gray-700">النسخ الاحتياطي</span>
+                    <p class="text-xs text-gray-500">إنشاء واستعادة النسخ</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Time-based Restrictions -->
+          <div class="bg-yellow-50 p-4 rounded-lg">
+            <h4 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <i class="fas fa-clock text-yellow-600"></i>
+              قيود زمنية
+            </h4>
+            <div class="grid md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm text-gray-700 mb-2">تاريخ انتهاء الصلاحية</label>
+                <input id="expiryDate" type="date" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500" />
+                <p class="text-xs text-gray-500 mt-1">اتركه فارغاً لعدم التقييد</p>
+              </div>
+              <div>
+                <label class="block text-sm text-gray-700 mb-2">ساعات العمل المسموحة (من)</label>
+                <input id="allowedHoursFrom" type="time" value="08:00" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500" />
+              </div>
+              <div>
+                <label class="block text-sm text-gray-700 mb-2">ساعات العمل المسموحة (إلى)</label>
+                <input id="allowedHoursTo" type="time" value="18:00" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex justify-between items-center pt-4 border-t border-gray-200">
+            <button type="button" onclick="resetPermissions()" class="btn px-4 py-2 rounded-lg bg-gray-500 hover:bg-gray-600 text-white">
+              <i class="fas fa-undo"></i>
+              إعادة تعيين الصلاحيات
+            </button>
+            <div class="flex gap-3">
+              <button type="button" onclick="closeUserModal()" class="btn px-5 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700">
+                <i class="fas fa-times"></i>
+                إلغاء
+              </button>
+              <button type="submit" class="btn px-5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white">
+                <i class="fas fa-save"></i>
+                حفظ المستخدم والصلاحيات
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Configuration and Service -->
+  <script src="firebase-config.js"></script>
+  <script src="firebase-service.js"></script>
+  <script src="realtime-sync.js"></script>
+
+  <script>
+    // ===== Professional Notification System =====
+    function showNotification(message, type = 'info', duration = 5000) {
+      const container = document.getElementById('notificationContainer');
+      const notification = document.createElement('div');
+      const id = 'notif_' + Date.now();
+      
+      notification.id = id;
+      notification.className = `notification ${type}`;
+      notification.innerHTML = `
+        <i class="fas ${
+          type === 'success' ? 'fa-check-circle' :
+          type === 'error' ? 'fa-exclamation-circle' :
+          type === 'warning' ? 'fa-exclamation-triangle' :
+          'fa-info-circle'
+        }"></i>
+        <span>${message}</span>
+        <button onclick="hideNotification('${id}')" class="ml-auto text-white hover:text-gray-200">
+          <i class="fas fa-times"></i>
+        </button>
+      `;
+      
+      container.appendChild(notification);
+      
+      // Trigger animation
+      setTimeout(() => notification.classList.add('show'), 100);
+      
+      // Auto hide
+      setTimeout(() => hideNotification(id), duration);
+      
+      return id;
+    }
+    
+    function hideNotification(id) {
+      const notification = document.getElementById(id);
+      if (notification) {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+      }
+    }
+    
+    // Enhanced Loading System
+    function showLoading(message = 'جاري التحميل...') {
+      const overlay = document.getElementById('loadingOverlay');
+      overlay.querySelector('span').textContent = message;
+      overlay.classList.remove('hidden');
+    }
+    
+    function hideLoading() {
+      document.getElementById('loadingOverlay').classList.add('hidden');
+    }
+    
+    // ===== Enhanced User Management with Permissions =====
+    
+    // Default permission template
+    const DEFAULT_PERMISSIONS = {
+      limits: {
+        maxDoctors: 10,
+        maxPatients: 100,
+        maxAppointments: 500,
+        maxInvoices: 300,
+        maxDrugs: 200,
+        maxDataSize: 500
+      },
+      features: {
+        canExportData: true,
+        canUseReports: true,
+        canManageUsers: false,
+        canAccessAI: true,
+        canModifySettings: false,
+        canViewFinancials: true,
+        canDeleteData: false,
+        canBackupRestore: false
+      },
+      timeRestrictions: {
+        expiryDate: null,
+        allowedHoursFrom: '08:00',
+        allowedHoursTo: '18:00'
+      }
+    };
+    
+    // Reset permissions to default
+    function resetPermissions() {
+      // Reset limits
+      document.getElementById('maxDoctors').value = DEFAULT_PERMISSIONS.limits.maxDoctors;
+      document.getElementById('maxPatients').value = DEFAULT_PERMISSIONS.limits.maxPatients;
+      document.getElementById('maxAppointments').value = DEFAULT_PERMISSIONS.limits.maxAppointments;
+      document.getElementById('maxInvoices').value = DEFAULT_PERMISSIONS.limits.maxInvoices;
+      document.getElementById('maxDrugs').value = DEFAULT_PERMISSIONS.limits.maxDrugs;
+      document.getElementById('maxDataSize').value = DEFAULT_PERMISSIONS.limits.maxDataSize;
+      
+      // Reset features
+      document.getElementById('canExportData').checked = DEFAULT_PERMISSIONS.features.canExportData;
+      document.getElementById('canUseReports').checked = DEFAULT_PERMISSIONS.features.canUseReports;
+      document.getElementById('canManageUsers').checked = DEFAULT_PERMISSIONS.features.canManageUsers;
+      document.getElementById('canAccessAI').checked = DEFAULT_PERMISSIONS.features.canAccessAI;
+      document.getElementById('canModifySettings').checked = DEFAULT_PERMISSIONS.features.canModifySettings;
+      document.getElementById('canViewFinancials').checked = DEFAULT_PERMISSIONS.features.canViewFinancials;
+      document.getElementById('canDeleteData').checked = DEFAULT_PERMISSIONS.features.canDeleteData;
+      document.getElementById('canBackupRestore').checked = DEFAULT_PERMISSIONS.features.canBackupRestore;
+      
+      // Reset time restrictions
+      document.getElementById('expiryDate').value = '';
+      document.getElementById('allowedHoursFrom').value = DEFAULT_PERMISSIONS.timeRestrictions.allowedHoursFrom;
+      document.getElementById('allowedHoursTo').value = DEFAULT_PERMISSIONS.timeRestrictions.allowedHoursTo;
+      
+      showNotification('تم إعادة تعيين الصلاحيات إلى القيم الافتراضية', 'info');
+    }
+    
+    // Get current permissions from form
+    function getCurrentPermissions() {
+      return {
+        limits: {
+          maxDoctors: parseInt(document.getElementById('maxDoctors').value) || 0,
+          maxPatients: parseInt(document.getElementById('maxPatients').value) || 0,
+          maxAppointments: parseInt(document.getElementById('maxAppointments').value) || 0,
+          maxInvoices: parseInt(document.getElementById('maxInvoices').value) || 0,
+          maxDrugs: parseInt(document.getElementById('maxDrugs').value) || 0,
+          maxDataSize: parseInt(document.getElementById('maxDataSize').value) || 0
+        },
+        features: {
+          canExportData: document.getElementById('canExportData').checked,
+          canUseReports: document.getElementById('canUseReports').checked,
+          canManageUsers: document.getElementById('canManageUsers').checked,
+          canAccessAI: document.getElementById('canAccessAI').checked,
+          canModifySettings: document.getElementById('canModifySettings').checked,
+          canViewFinancials: document.getElementById('canViewFinancials').checked,
+          canDeleteData: document.getElementById('canDeleteData').checked,
+          canBackupRestore: document.getElementById('canBackupRestore').checked
+        },
+        timeRestrictions: {
+          expiryDate: document.getElementById('expiryDate').value || null,
+          allowedHoursFrom: document.getElementById('allowedHoursFrom').value,
+          allowedHoursTo: document.getElementById('allowedHoursTo').value
+        }
+      };
+    }
+    
+    // Set permissions in form
+    function setPermissionsInForm(permissions) {
+      const perms = { ...DEFAULT_PERMISSIONS, ...permissions };
+      
+      // Set limits
+      if (perms.limits) {
+        document.getElementById('maxDoctors').value = perms.limits.maxDoctors || 0;
+        document.getElementById('maxPatients').value = perms.limits.maxPatients || 0;
+        document.getElementById('maxAppointments').value = perms.limits.maxAppointments || 0;
+        document.getElementById('maxInvoices').value = perms.limits.maxInvoices || 0;
+        document.getElementById('maxDrugs').value = perms.limits.maxDrugs || 0;
+        document.getElementById('maxDataSize').value = perms.limits.maxDataSize || 0;
+      }
+      
+      // Set features
+      if (perms.features) {
+        document.getElementById('canExportData').checked = perms.features.canExportData !== false;
+        document.getElementById('canUseReports').checked = perms.features.canUseReports !== false;
+        document.getElementById('canManageUsers').checked = perms.features.canManageUsers === true;
+        document.getElementById('canAccessAI').checked = perms.features.canAccessAI !== false;
+        document.getElementById('canModifySettings').checked = perms.features.canModifySettings === true;
+        document.getElementById('canViewFinancials').checked = perms.features.canViewFinancials !== false;
+        document.getElementById('canDeleteData').checked = perms.features.canDeleteData === true;
+        document.getElementById('canBackupRestore').checked = perms.features.canBackupRestore === true;
+      }
+      
+      // Set time restrictions
+      if (perms.timeRestrictions) {
+        document.getElementById('expiryDate').value = perms.timeRestrictions.expiryDate || '';
+        document.getElementById('allowedHoursFrom').value = perms.timeRestrictions.allowedHoursFrom || '08:00';
+        document.getElementById('allowedHoursTo').value = perms.timeRestrictions.allowedHoursTo || '18:00';
+      }
+    }
+    
+    // Validate permission limits
+    function validatePermissions() {
+      const permissions = getCurrentPermissions();
+      const errors = [];
+      
+      // Validate time restrictions
+      if (permissions.timeRestrictions.expiryDate) {
+        const expiry = new Date(permissions.timeRestrictions.expiryDate);
+        if (expiry <= new Date()) {
+          errors.push('تاريخ انتهاء الصلاحية يجب أن يكون في المستقبل');
+        }
+      }
+      
+      // Validate working hours
+      const fromTime = permissions.timeRestrictions.allowedHoursFrom;
+      const toTime = permissions.timeRestrictions.allowedHoursTo;
+      if (fromTime >= toTime) {
+        errors.push('ساعة بداية العمل يجب أن تكون أقل من ساعة النهاية');
+      }
+      
+      return errors;
+    }
+    
+    // Enhanced user creation with permissions
+    async function createOrUpdateUser(e) {
+      e.preventDefault();
+      
+      const validationErrors = validatePermissions();
+      if (validationErrors.length > 0) {
+        showNotification('خطأ في البيانات: ' + validationErrors.join(', '), 'error');
+        return;
+      }
+      
+      const users = await firebaseLoad(STORAGE.users, []);
+      const id = document.getElementById('userId').value;
+      const email = document.getElementById('userEmail').value.trim();
+      const password = document.getElementById('userPassword').value;
+      const permissions = getCurrentPermissions();
+      
+      if (!email) {
+        showNotification('البريد الإلكتروني مطلوب', 'error');
+        return;
+      }
+      
+      // Check for duplicate email
+      const existingUser = users.find(u => u.email === email && u.id !== id);
+      if (existingUser) {
+        showNotification('هذا البريد مستخدم من قبل مستخدم آخر', 'error');
+        return;
+      }
+      
+      showLoading(id ? 'جاري تحديث المستخدم...' : 'جاري إنشاء المستخدم...');
+      
+      try {
+        if (id) {
+          // Update existing user
+          const userIndex = users.findIndex(u => u.id === id);
+          if (userIndex >= 0) {
+            users[userIndex].email = email;
+            users[userIndex].permissions = permissions;
+            users[userIndex].updatedAt = new Date().toISOString();
+            
+            if (password) {
+              users[userIndex].passwordHash = await hash(password);
+            }
+            
+            await firebaseSave(STORAGE.users, users);
+            addLog('update_user', { id, email, permissions });
+            showNotification('تم تحديث بيانات المستخدم والصلاحيات بنجاح', 'success');
+          }
+        } else {
+          // Create new user
+          if (!password) {
+            showNotification('كلمة المرور مطلوبة للمستخدم الجديد', 'error');
+            hideLoading();
+            return;
+          }
+          
+          const newUser = {
+            id: String(Date.now()),
+            email,
+            passwordHash: await hash(password),
+            permissions,
+            active: true,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            lastLogin: null
+          };
+          
+          users.unshift(newUser);
+          await firebaseSave(STORAGE.users, users);
+          addLog('create_user', { email, permissions });
+          showNotification('تم إنشاء المستخدم وتحديد الصلاحيات بنجاح', 'success');
+        }
+        
+        closeUserModal();
+        renderUsers();
+      } catch(error) {
+        console.error('Error creating/updating user:', error);
+        showNotification('حدث خطأ أثناء حفظ بيانات المستخدم. يرجى المحاولة مرة أخرى.', 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+    
+    // Enhanced user editing with permissions
+    function editUser(id) {
+      const users = load(STORAGE.users, []);
+      const user = users.find(u => u.id === id);
+      if (!user) return;
+      
+      document.getElementById('userId').value = user.id;
+      document.getElementById('userEmail').value = user.email || '';
+      document.getElementById('userPassword').value = '';
+      
+      // Load user permissions or use defaults
+      setPermissionsInForm(user.permissions || DEFAULT_PERMISSIONS);
+      
+      openUserModal();
+    }
+    
+    // Enhanced user modal functions
+    function openUserModal() {
+      document.getElementById('userModal').classList.remove('hidden');
+      setTimeout(() => {
+        document.getElementById('userModal').classList.add('show');
+      }, 10);
+    }
+    
+    function closeUserModal() {
+      document.getElementById('userModal').classList.remove('show');
+      setTimeout(() => {
+        document.getElementById('userModal').classList.add('hidden');
+        document.getElementById('userForm').reset();
+        document.getElementById('userId').value = '';
+        resetPermissions();
+      }, 300);
+    }
+    
+    // Permission checking utility functions for the control panel
+    window.checkUserPermission = function(userId, permission) {
+      const users = load(STORAGE.users, []);
+      const user = users.find(u => u.id === userId);
+      if (!user || !user.permissions) return false;
+      
+      const perms = user.permissions;
+      
+      // Check feature permissions
+      if (perms.features && perms.features[permission] !== undefined) {
+        return perms.features[permission];
+      }
+      
+      // Check time restrictions
+      if (perms.timeRestrictions) {
+        const now = new Date();
+        
+        // Check expiry date
+        if (perms.timeRestrictions.expiryDate) {
+          const expiry = new Date(perms.timeRestrictions.expiryDate);
+          if (now > expiry) return false;
+        }
+        
+        // Check allowed hours
+        const currentTime = now.toTimeString().slice(0, 5);
+        if (currentTime < perms.timeRestrictions.allowedHoursFrom || 
+            currentTime > perms.timeRestrictions.allowedHoursTo) {
+          return false;
+        }
+      }
+      
+      return true;
+    };
+    
+    window.checkUserLimit = function(userId, limitType) {
+      const users = load(STORAGE.users, []);
+      const user = users.find(u => u.id === userId);
+      if (!user || !user.permissions || !user.permissions.limits) return { allowed: true, limit: 0, current: 0 };
+      
+      const limit = user.permissions.limits[limitType] || 0;
+      if (limit === 0) return { allowed: true, limit: 0, current: 0 };
+      
+      // Count current usage (this would be implemented in the main control panel)
+      let current = 0;
+      // You would implement actual counting logic here
+      
+      return {
+        allowed: current < limit,
+        limit,
+        current,
+        remaining: Math.max(0, limit - current)
+      };
+    };
+    
+    // Enhanced user rendering with permission indicators
+    function renderUsers(){
+      const filteredUsers = getFilteredUsers();
+      const totalUsers = filteredUsers.length;
+      const totalPages = Math.ceil(totalUsers / itemsPerPage);
+      
+      const startIndex = (currentPage - 1) * itemsPerPage;
+      const endIndex = startIndex + itemsPerPage;
+      const pageUsers = filteredUsers.slice(startIndex, endIndex);
+      
+      const tbody = document.getElementById('usersTable');
+      tbody.innerHTML = pageUsers.map(u => {
+        const lastLogin = u.lastLogin ? `<div>أخر دخول: ${new Date(u.lastLogin).toLocaleDateString('ar-EG')}</div><div class="text-xs">${new Date(u.lastLogin).toLocaleTimeString('ar-EG')}</div>` : '<div class="text-gray-400">لم يدخل بعد</div>';
+        
+        // Permission indicators
+        const permissions = u.permissions || {};
+        const isExpired = permissions.timeRestrictions?.expiryDate && new Date(permissions.timeRestrictions.expiryDate) <= new Date();
+        const hasLimits = permissions.limits && Object.values(permissions.limits).some(limit => limit > 0);
+        const isAdmin = permissions.features?.canManageUsers === true;
+        
+        const permissionBadges = [];
+        if (isAdmin) permissionBadges.push('<span class="px-2 py-1 text-xs rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300">مدير</span>');
+        if (hasLimits) permissionBadges.push('<span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300">محدود</span>');
+        if (isExpired) permissionBadges.push('<span class="px-2 py-1 text-xs rounded-full bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300">منتهي</span>');
+        
+        return `
+        <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+          <td class="p-4">
+            <input type="checkbox" class="user-checkbox w-4 h-4 rounded" data-user-id="${u.id}" onchange="toggleUserSelection('${u.id}', this.checked)" />
+          </td>
+          <td class="p-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-sm font-medium">
+                ${(u.email || '').charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <div class="font-medium text-gray-900 dark:text-gray-100">${u.email || ''}</div>
+                <div class="text-sm text-gray-500 dark:text-gray-400">ID: ${u.id}</div>
+                <div class="flex flex-wrap gap-1 mt-1">${permissionBadges.join('')}</div>
+              </div>
+            </div>
+          </td>
+          <td class="p-4">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" ${u.active!==false?'checked':''} onchange="updateUser('${u.id}', { active: this.checked })" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" /> 
+              <span class="px-2 py-1 text-xs rounded-full font-medium ${
+                u.active !== false ? 
+                'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' : 
+                'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300'
+              }">
+                ${u.active !== false ? 'نشط' : 'غير نشط'}
+              </span>
+            </label>
+          </td>
+          <td class="p-4 text-sm text-gray-500 dark:text-gray-400">
+            <div>${new Date(u.createdAt||Date.now()).toLocaleDateString('ar-EG')}</div>
+            <div class="text-xs">${new Date(u.createdAt||Date.now()).toLocaleTimeString('ar-EG')}</div>
+          </td>
+          <td class="p-4 text-sm text-gray-500 dark:text-gray-400">
+            ${lastLogin}
+          </td>
+          <td class="p-4">
+            <div class="flex flex-wrap gap-2">
+              <button class="btn btn-warning px-3 py-1 rounded-lg text-xs" onclick="resetPasswordPrompt('${u.id}')">
+                <i class="fas fa-key"></i>
+                <span class="hidden sm:inline">إعادة ضبط</span>
+              </button>
+              <button class="btn bg-blue-500 text-white px-3 py-1 rounded-lg text-xs hover:bg-blue-600" onclick="editUser('${u.id}')">
+                <i class="fas fa-shield-alt"></i>
+                <span class="hidden sm:inline">الصلاحيات</span>
+              </button>
+              <button class="btn btn-danger px-3 py-1 rounded-lg text-xs" onclick="deleteUser('${u.id}')">
+                <i class="fas fa-trash"></i>
+                <span class="hidden sm:inline">حذف</span>
+              </button>
+            </div>
+          </td>
+        </tr>`
+      }).join('');
+      
+      // Update pagination and counts as before
+      updatePaginationUI(currentPage, totalPages, totalUsers);
+      updateSelectionUI();
+    }
+    // ===== Enhanced User Management Utilities =====
+    
+    // Update pagination UI
+    function updatePaginationUI(currentPage, totalPages, totalUsers) {
+      // Update pagination controls if they exist
+      const paginationContainer = document.getElementById('paginationContainer');
+      if (paginationContainer) {
+        paginationContainer.innerHTML = `
+          <div class="flex items-center justify-between mt-4">
+            <div class="text-sm text-gray-700 dark:text-gray-300">
+              عرض ${(currentPage - 1) * itemsPerPage + 1} - ${Math.min(currentPage * itemsPerPage, totalUsers)} من ${totalUsers} مستخدم
+            </div>
+            <div class="flex gap-2">
+              <button ${currentPage <= 1 ? 'disabled' : ''} onclick="changePage(-1)" class="btn px-3 py-1 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 disabled:opacity-50">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+              <span class="px-3 py-1 bg-blue-600 text-white rounded-lg">${currentPage}</span>
+              <button ${currentPage >= totalPages ? 'disabled' : ''} onclick="changePage(1)" class="btn px-3 py-1 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 disabled:opacity-50">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+    
+    // Add pagination container to users panel if it doesn't exist
+    function ensurePaginationExists() {
+      const usersPanel = document.getElementById('tab-users');
+      if (usersPanel && !document.getElementById('paginationContainer')) {
+        const tableContainer = usersPanel.querySelector('.table-container');
+        if (tableContainer) {
+          const paginationDiv = document.createElement('div');
+          paginationDiv.id = 'paginationContainer';
+          tableContainer.parentNode.insertBefore(paginationDiv, tableContainer.nextSibling);
+        }
+      }
+    }
+    
+    // Enhanced user form submission handler
+    document.getElementById('userForm').addEventListener('submit', createOrUpdateUser);
+    
+    // Enhanced user selection handling
+    function toggleUserSelection(userId, selected) {
+      if (selected) {
+        selectedUsers.add(userId);
+      } else {
+        selectedUsers.delete(userId);
+      }
+      updateSelectionUI();
+    }
+    
+    // Filter and search functionality
+    function refreshUsers() {
+      showLoading('جاري تحديث بيانات المستخدمين...');
+      setTimeout(() => {
+        currentPage = 1;
+        renderUsers();
+        hideLoading();
+        showNotification('تم تحديث بيانات المستخدمين بنجاح', 'success');
+      }, 1000);
+    }
+    
+    function resetFilters() {
+      currentFilters = { search: '', status: '' };
+      currentPage = 1;
+      document.getElementById('userSearchInput').value = '';
+      document.getElementById('userStatusFilter').value = '';
+      renderUsers();
+      showNotification('تم إعادة تعيين الفلاتر', 'info');
+    }
+    
+    // Bulk operations
+    function bulkActivateUsers() {
+      if (selectedUsers.size === 0) {
+        showNotification('يرجى تحديد مستخدمين على الأقل', 'warning');
+        return;
+      }
+      
+      const users = load(STORAGE.users, []);
+      let count = 0;
+      
+      selectedUsers.forEach(userId => {
+        const user = users.find(u => u.id === userId);
+        if (user && user.active === false) {
+          user.active = true;
+          count++;
+        }
+      });
+      
+      save(STORAGE.users, users);
+      addLog('bulk_activate_users', { count, userIds: Array.from(selectedUsers) });
+      renderUsers();
+      showNotification(`تم تفعيل ${count} مستخدم`, 'success');
+    }
+    
+    function bulkDeactivateUsers() {
+      if (selectedUsers.size === 0) {
+        showNotification('يرجى تحديد مستخدمين على الأقل', 'warning');
+        return;
+      }
+      
+      const users = load(STORAGE.users, []);
+      let count = 0;
+      
+      selectedUsers.forEach(userId => {
+        const user = users.find(u => u.id === userId);
+        if (user && user.active !== false) {
+          user.active = false;
+          count++;
+        }
+      });
+      
+      save(STORAGE.users, users);
+      addLog('bulk_deactivate_users', { count, userIds: Array.from(selectedUsers) });
+      renderUsers();
+      showNotification(`تم إيقاف ${count} مستخدم`, 'success');
+    }
+    
+    function bulkDeleteUsers() {
+      if (selectedUsers.size === 0) {
+        showNotification('يرجى تحديد مستخدمين على الأقل', 'warning');
+        return;
+      }
+      
+      const confirmMessage = `هل أنت متأكد من حذف ${selectedUsers.size} مستخدم؟ هذه العملية غير قابلة للتراجع.`;
+      if (!confirm(confirmMessage)) return;
+      
+      const users = load(STORAGE.users, []);
+      const remaining = users.filter(u => !selectedUsers.has(u.id));
+      
+      save(STORAGE.users, remaining);
+      addLog('bulk_delete_users', { count: selectedUsers.size, userIds: Array.from(selectedUsers) });
+      clearSelection();
+      renderUsers();
+      showNotification(`تم حذف ${selectedUsers.size} مستخدم`, 'success');
+    }
+    
+    // Permission summary for dashboard
+    function generatePermissionsSummary() {
+      const users = load(STORAGE.users, []);
+      const summary = {
+        totalUsers: users.length,
+        activeUsers: users.filter(u => u.active !== false).length,
+        adminUsers: users.filter(u => u.permissions?.features?.canManageUsers === true).length,
+        limitedUsers: users.filter(u => u.permissions?.limits && Object.values(u.permissions.limits).some(limit => limit > 0)).length,
+        expiredUsers: users.filter(u => {
+          const expiry = u.permissions?.timeRestrictions?.expiryDate;
+          return expiry && new Date(expiry) <= new Date();
+        }).length
+      };
+      
+      return summary;
+    }
+    
+    // Initialize enhanced features
+    function initializeEnhancedUserManagement() {
+      ensurePaginationExists();
+      
+      // Add search input listener if it exists
+      const searchInput = document.getElementById('userSearchInput');
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          currentFilters.search = e.target.value;
+          currentPage = 1;
+          renderUsers();
+        });
+      }
+      
+      // Add status filter listener if it exists
+      const statusFilter = document.getElementById('userStatusFilter');
+      if (statusFilter) {
+        statusFilter.addEventListener('change', (e) => {
+          currentFilters.status = e.target.value;
+          currentPage = 1;
+          renderUsers();
+        });
+      }
+    }
+    
+    // Add a summary card to show permissions overview
+    function addPermissionsSummaryCard() {
+      const usersPanel = document.getElementById('tab-users');
+      if (usersPanel) {
+        const summary = generatePermissionsSummary();
+        const summaryHTML = `
+          <div class="bg-gradient-to-r from-purple-500 to-blue-600 rounded-lg p-6 text-white mb-6">
+            <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+              <i class="fas fa-chart-pie"></i>
+              ملخص الصلاحيات والمستخدمين
+            </h3>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+              <div class="text-center">
+                <div class="text-2xl font-bold">${summary.totalUsers}</div>
+                <div class="text-sm opacity-90">إجمالي المستخدمين</div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold text-green-300">${summary.activeUsers}</div>
+                <div class="text-sm opacity-90">نشط</div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold text-yellow-300">${summary.adminUsers}</div>
+                <div class="text-sm opacity-90">مدير</div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold text-blue-300">${summary.limitedUsers}</div>
+                <div class="text-sm opacity-90">محدود</div>
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-bold text-red-300">${summary.expiredUsers}</div>
+                <div class="text-sm opacity-90">منتهي</div>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        const firstChild = usersPanel.firstElementChild;
+        firstChild.insertAdjacentHTML('afterend', summaryHTML);
+      }
+    }
+    let itemsPerPage = 10;
+    let currentSort = { field: 'createdAt', direction: 'desc' };
+    let currentFilters = { search: '', status: '' };
+    let bulkMode = false;
+    let selectedUsers = new Set();
+    
+    function toggleBulkMode() {
+      bulkMode = !bulkMode;
+      const bulkBar = document.getElementById('bulkActionsBar');
+      const bulkBtn = document.getElementById('btnBulkActions');
+      
+      if (bulkMode) {
+        bulkBar.classList.remove('hidden');
+        bulkBtn.classList.add('bg-red-500', 'text-white');
+        bulkBtn.innerHTML = '<i class="fas fa-times"></i><span class="hidden sm:inline">إلغاء</span>';
+      } else {
+        bulkBar.classList.add('hidden');
+        bulkBtn.classList.remove('bg-red-500', 'text-white');
+        bulkBtn.innerHTML = '<i class="fas fa-check-square"></i><span class="hidden sm:inline">عمليات جماعية</span>';
+        clearSelection();
+      }
+    }
+    
+    function clearSelection() {
+      selectedUsers.clear();
+      document.querySelectorAll('.user-checkbox').forEach(cb => cb.checked = false);
+      document.getElementById('selectAllCheckbox').checked = false;
+      updateSelectionUI();
+    }
+    
+    function updateSelectionUI() {
+      document.getElementById('selectedCount').textContent = selectedUsers.size;
+    }
+    
+    function toggleSelectAll() {
+      const selectAll = document.getElementById('selectAllCheckbox').checked;
+      document.querySelectorAll('.user-checkbox').forEach(cb => {
+        cb.checked = selectAll;
+        const userId = cb.dataset.userId;
+        if (selectAll) {
+          selectedUsers.add(userId);
+        } else {
+          selectedUsers.delete(userId);
+        }
+      });
+      updateSelectionUI();
+    }
+    
+    function selectAllUsers() {
+      const users = load(STORAGE.users, []);
+      users.forEach(user => selectedUsers.add(user.id));
+      document.querySelectorAll('.user-checkbox').forEach(cb => cb.checked = true);
+      document.getElementById('selectAllCheckbox').checked = true;
+      updateSelectionUI();
+    }
+    
+    function changePage(direction) {
+      const totalUsers = getFilteredUsers().length;
+      const totalPages = Math.ceil(totalUsers / itemsPerPage);
+      
+      currentPage += direction;
+      if (currentPage < 1) currentPage = 1;
+      if (currentPage > totalPages) currentPage = totalPages;
+      
+      renderUsers();
+    }
+    
+    function changeItemsPerPage() {
+      itemsPerPage = parseInt(document.getElementById('itemsPerPage').value);
+      currentPage = 1;
+      renderUsers();
+    }
+    
+    function sortUsers(field) {
+      if (currentSort.field === field) {
+        currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+      } else {
+        currentSort.field = field;
+        currentSort.direction = 'asc';
+      }
+      renderUsers();
+    }
+    
+    function getFilteredUsers() {
+      const users = load(STORAGE.users, []);
+      return users.filter(user => {
+        const matchesSearch = !currentFilters.search || 
+          user.email?.toLowerCase().includes(currentFilters.search.toLowerCase());
+        const matchesStatus = !currentFilters.status || 
+          (currentFilters.status === 'active' && user.active !== false) ||
+          (currentFilters.status === 'inactive' && user.active === false);
+        return matchesSearch && matchesStatus;
+      }).sort((a, b) => {
+        const field = currentSort.field;
+        const direction = currentSort.direction;
+        let aVal = a[field] || '';
+        let bVal = b[field] || '';
+        
+        if (field === 'createdAt') {
+          aVal = new Date(aVal).getTime();
+          bVal = new Date(bVal).getTime();
+        }
+        
+        if (direction === 'asc') {
+          return aVal > bVal ? 1 : -1;
+        } else {
+          return aVal < bVal ? 1 : -1;
+        }
+      });
+    }
+    
+    function resetFilters() {
+      currentFilters = { search: '', status: '' };
+      document.getElementById('userSearch').value = '';
+      document.getElementById('userStatusFilter').value = '';
+      document.getElementById('userSortBy').value = 'createdAt';
+      currentSort = { field: 'createdAt', direction: 'desc' };
+      currentPage = 1;
+      renderUsers();
+    }
+    
+    function refreshUsers() {
+      showLoading('تحديث بيانات المستخدمين...');
+      setTimeout(() => {
+        renderUsers();
+        hideLoading();
+        showNotification('تم تحديث بيانات المستخدمين بنجاح', 'success');
+      }, 500);
+    }
+    
+    // Bulk Operations
+    async function bulkActivateUsers() {
+      if (selectedUsers.size === 0) {
+        showNotification('يرجى تحديد مستخدمين أولاً', 'warning');
+        return;
+      }
+      
+      if (!confirm(`هل تريد تفعيل ${selectedUsers.size} مستخدم؟`)) return;
+      
+      const users = load(STORAGE.users, []);
+      users.forEach(user => {
+        if (selectedUsers.has(user.id)) {
+          user.active = true;
+        }
+      });
+      
+      save(STORAGE.users, users);
+      addLog('bulk_activate_users', { count: selectedUsers.size });
+      clearSelection();
+      renderUsers();
+      showNotification(`تم تفعيل ${selectedUsers.size} مستخدم بنجاح`, 'success');
+    }
+    
+    async function bulkDeactivateUsers() {
+      if (selectedUsers.size === 0) {
+        showNotification('يرجى تحديد مستخدمين أولاً', 'warning');
+        return;
+      }
+      
+      if (!confirm(`هل تريد إيقاف ${selectedUsers.size} مستخدم؟`)) return;
+      
+      const users = load(STORAGE.users, []);
+      users.forEach(user => {
+        if (selectedUsers.has(user.id)) {
+          user.active = false;
+        }
+      });
+      
+      save(STORAGE.users, users);
+      addLog('bulk_deactivate_users', { count: selectedUsers.size });
+      clearSelection();
+      renderUsers();
+      showNotification(`تم إيقاف ${selectedUsers.size} مستخدم بنجاح`, 'success');
+    }
+    
+    async function bulkDeleteUsers() {
+      if (selectedUsers.size === 0) {
+        showNotification('يرجى تحديد مستخدمين أولاً', 'warning');
+        return;
+      }
+      
+      if (!confirm(`هل تريد حذف ${selectedUsers.size} مستخدم نهائياً؟ هذه العملية لا يمكن التراجع عنها.`)) return;
+      
+      const users = load(STORAGE.users, []);
+      const remainingUsers = users.filter(user => !selectedUsers.has(user.id));
+      
+      save(STORAGE.users, remainingUsers);
+      addLog('bulk_delete_users', { count: selectedUsers.size });
+      clearSelection();
+      renderUsers();
+      showNotification(`تم حذف ${selectedUsers.size} مستخدم بنجاح`, 'success');
+    }
+    // ===== Helpers / Storage =====
+    const STORAGE = {
+      settings: 'clinic_settings',
+      subscribers: 'clinic_subscribers',
+      users: 'clinic_users',
+      patients: 'clinic_patients',
+      appointments: 'clinic_appointments',
+      invoices: 'clinic_invoices',
+      logs: 'clinic_logs',
+      admin: 'clinic_admin_credentials',
+      session: 'clinic_admin_session'
+    };
+
+    // ===== Enhanced Storage Functions with Firebase =====
+    function load(key, fallback) { 
+      try { 
+        return JSON.parse(localStorage.getItem(key)) ?? fallback;
+      } catch { 
+        return fallback;
+      }
+    }
+    
+    function save(key, val) { 
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+    
+    // Firebase-enabled storage functions
+    async function firebaseLoad(key, fallback) {
+      try {
+        if (window.firebaseService && key === STORAGE.users) {
+          const firebaseData = await window.firebaseService.getUsers();
+          if (firebaseData && firebaseData.length > 0) {
+            localStorage.setItem(key, JSON.stringify(firebaseData));
+            return firebaseData;
+          }
+        }
+        return load(key, fallback);
+      } catch(error) {
+        console.error(`Error loading ${key} from Firebase:`, error);
+        return load(key, fallback);
+      }
+    }
+    
+    async function firebaseSave(key, val) {
+      try {
+        // Always save to localStorage first
+        save(key, val);
+        
+        // Save to Firebase if available
+        if (window.firebaseService && key === STORAGE.users) {
+          // For users, save each user individually
+          if (Array.isArray(val)) {
+            for (const user of val) {
+              if (user.id) {
+                await window.firebaseService.updateUser(user.id, user);
+              } else {
+                await window.firebaseService.addUser(user);
+              }
+            }
+          }
+        }
+      } catch(error) {
+        console.error(`Error saving ${key} to Firebase:`, error);
+        // Data is still saved to localStorage
+      }
+    }
+
+    async function hash(str){
+      if (window.crypto?.subtle) {
+        const enc = new TextEncoder().encode(str);
+        const buf = await crypto.subtle.digest('SHA-256', enc);
+        return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+      } else {
+        let h=0; for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i); h|=0} return 'fallback_'+Math.abs(h)
+      }
+    }
+
+    function addLog(action, meta){
+      const logs = load(STORAGE.logs, []);
+      const sess = load(STORAGE.session, null);
+      logs.push({ at: Date.now(), by: sess?.email || 'admin', action, meta });
+      save(STORAGE.logs, logs);
+      renderLogs();
+    }
+
+    // ===== Access Guard =====
+    (function guard(){
+      const sess = load(STORAGE.session, null);
+      if(!sess){ window.location.href = 'admin-login.html'; }
+      
+      // تحميل بيانات المستخدم الحالي
+      const currentUserData = load('user_data_' + sess.email, {});
+      
+      // إذا كانت هذه هي المرة الأولى لتسجيل دخول المستخدم، قم بإنشاء بيانات افتراضية
+      if (Object.keys(currentUserData).length === 0) {
+        const defaultUserData = {
+          email: sess.email,
+          patients: [],
+          appointments: [],
+          invoices: [],
+          settings: {
+            clinicName: 'عيادتي',
+            currency: 'SAR',
+            payments: ['Cash']
+          }
+        };
+        save('user_data_' + sess.email, defaultUserData);
+      }
+    })();
+
+    // ===== Enhanced Theme Toggle =====
+    (function themeInit(){
+      const theme = localStorage.getItem('theme') || 'light';
+      const themeBtn = document.getElementById('themeToggle');
+      
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+        themeBtn.innerHTML = '<i class="fas fa-sun"></i><span class="hidden sm:inline">الوضع الفاتح</span>';
+      } else {
+        themeBtn.innerHTML = '<i class="fas fa-moon"></i><span class="hidden sm:inline">الوضع الليلي</span>';
+      }
+      
+      themeBtn.addEventListener('click', ()=>{
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        
+        if (isDark) {
+          themeBtn.innerHTML = '<i class="fas fa-sun"></i><span class="hidden sm:inline">الوضع الفاتح</span>';
+        } else {
+          themeBtn.innerHTML = '<i class="fas fa-moon"></i><span class="hidden sm:inline">الوضع الليلي</span>';
+        }
+        
+        // Re-initialize charts with new theme
+        setTimeout(initCharts, 100);
+        
+        showNotification('تم تغيير المظهر بنجاح', 'success');
+      });
+    })();
+
+    // ===== Logout =====
+    document.getElementById('logoutBtn').addEventListener('click', ()=>{
+      localStorage.removeItem(STORAGE.session);
+      window.location.href = 'admin-login.html';
+    });
+
+    // ===== Date helpers =====
+    function addMonths(ts, months){ const d=new Date(ts); const m=d.getMonth()+months; d.setMonth(m); return d.getTime(); }
+    // ===== Dashboard Charts and Analytics =====
+    let userChart = null;
+    let subscriberChart = null;
+    
+    function initCharts() {
+      // User Statistics Chart
+      const userCtx = document.getElementById('userChart');
+      if (userCtx) {
+        if (userChart) userChart.destroy();
+        
+        const userData = generateUserChartData();
+        userChart = new Chart(userCtx, {
+          type: 'line',
+          data: {
+            labels: userData.labels,
+            datasets: [{
+              label: 'مستخدمون جدد',
+              data: userData.data,
+              borderColor: '#3b82f6',
+              backgroundColor: 'rgba(59, 130, 246, 0.1)',
+              tension: 0.4,
+              fill: true
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                grid: {
+                  color: 'rgba(156, 163, 175, 0.2)'
+                }
+              },
+              x: {
+                grid: {
+                  color: 'rgba(156, 163, 175, 0.2)'
+                }
+              }
+            },
+            plugins: {
+              legend: {
+                display: false
+              }
+            }
+          }
+        });
+      }
+      
+      // Subscriber Distribution Chart
+      const subCtx = document.getElementById('subscriberChart');
+      if (subCtx) {
+        if (subscriberChart) subscriberChart.destroy();
+        
+        const subData = generateSubscriberChartData();
+        subscriberChart = new Chart(subCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['نشط', 'غير نشط'],
+            datasets: [{
+              data: subData,
+              backgroundColor: ['#10b981', '#6b7280'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom'
+              }
+            }
+          }
+        });
+      }
+    }
+    
+    function generateUserChartData() {
+      const users = load(STORAGE.users, []);
+      const range = parseInt(document.getElementById('userStatsRange')?.value || '7');
+      const labels = [];
+      const data = [];
+      
+      for (let i = range - 1; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        labels.push(date.toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' }));
+        
+        const dayStart = new Date(date);
+        dayStart.setHours(0, 0, 0, 0);
+        const dayEnd = new Date(date);
+        dayEnd.setHours(23, 59, 59, 999);
+        
+        const count = users.filter(u => {
+          const created = new Date(u.createdAt || Date.now());
+          return created >= dayStart && created <= dayEnd;
+        }).length;
+        
+        data.push(count);
+      }
+      
+      return { labels, data };
+    }
+    
+    function generateSubscriberChartData() {
+      const subscribers = load(STORAGE.subscribers, []);
+      const active = subscribers.filter(s => s.active !== false).length;
+      const inactive = subscribers.length - active;
+      return [active, inactive];
+    }
+    
+    function updateDashboardStats() {
+      const users = load(STORAGE.users, []);
+      const subscribers = load(STORAGE.subscribers, []);
+      const appointments = load(STORAGE.appointments, []);
+      
+      // Today's stats
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      
+      const todayUsers = users.filter(u => {
+        const created = new Date(u.createdAt || 0);
+        return created >= today && created < tomorrow;
+      }).length;
+      
+      const todayAppointments = appointments.filter(a => {
+        const date = new Date(a.date || 0);
+        return date >= today && date < tomorrow;
+      });
+      
+      const completedToday = todayAppointments.filter(a => a.status === 'completed').length;
+      const upcomingToday = todayAppointments.filter(a => a.status === 'scheduled').length;
+      
+      // Update DOM
+      if (document.getElementById('todayNewUsers')) {
+        document.getElementById('todayNewUsers').textContent = todayUsers;
+      }
+      if (document.getElementById('todayCompletedAppointments')) {
+        document.getElementById('todayCompletedAppointments').textContent = completedToday;
+      }
+      if (document.getElementById('todayUpcomingAppointments')) {
+        document.getElementById('todayUpcomingAppointments').textContent = upcomingToday;
+      }
+      
+      // Update recent activities
+      updateRecentActivities();
+    }
+    
+    function updateRecentActivities() {
+      const logs = load(STORAGE.logs, []);
+      const recentLogs = logs.slice(-10).reverse();
+      
+      const container = document.getElementById('recentActivities');
+      if (container) {
+        container.innerHTML = recentLogs.map(log => {
+          const icon = getActivityIcon(log.action);
+          const time = new Date(log.at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+          
+          return `
+            <div class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
+              <div class="w-8 h-8 ${icon.bg} rounded-full flex items-center justify-center">
+                <i class="${icon.class} text-sm"></i>
+              </div>
+              <div class="flex-1">
+                <div class="text-sm font-medium text-gray-800 dark:text-gray-200">${getActivityText(log.action)}</div>
+                <div class="text-xs text-gray-500 dark:text-gray-400">${time} - ${log.by}</div>
+              </div>
+            </div>
+          `;
+        }).join('') || '<div class="text-gray-500 dark:text-gray-400 text-center py-4">لا توجد أنشطة حديثة</div>';
+      }
+    }
+    
+    function getActivityIcon(action) {
+      const icons = {
+        'create_user': { class: 'fas fa-user-plus text-blue-600', bg: 'bg-blue-100 dark:bg-blue-900' },
+        'update_user': { class: 'fas fa-user-edit text-green-600', bg: 'bg-green-100 dark:bg-green-900' },
+        'delete_user': { class: 'fas fa-user-times text-red-600', bg: 'bg-red-100 dark:bg-red-900' },
+        'create_subscriber': { class: 'fas fa-user-check text-purple-600', bg: 'bg-purple-100 dark:bg-purple-900' },
+        'save_settings': { class: 'fas fa-cog text-gray-600', bg: 'bg-gray-100 dark:bg-gray-800' },
+      };
+      return icons[action] || { class: 'fas fa-info text-gray-600', bg: 'bg-gray-100 dark:bg-gray-800' };
+    }
+    
+    function getActivityText(action) {
+      const texts = {
+        'create_user': 'إضافة مستخدم جديد',
+        'update_user': 'تحديث بيانات مستخدم',
+        'delete_user': 'حذف مستخدم',
+        'create_subscriber': 'إضافة مشترك جديد',
+        'save_settings': 'حفظ الإعدادات',
+        'bulk_activate_users': 'تفعيل مستخدمين بالجملة',
+        'bulk_deactivate_users': 'إيقاف مستخدمين بالجملة',
+        'bulk_delete_users': 'حذف مستخدمين بالجملة'
+      };
+      return texts[action] || action;
+    }
+    
+    // Chart range change handler
+    if (document.getElementById('userStatsRange')) {
+      document.getElementById('userStatsRange').addEventListener('change', initCharts);
+    }
+
+    // ===== Enhanced Users Management =====
+    function renderUsers(){
+      const filteredUsers = getFilteredUsers();
+      const totalUsers = filteredUsers.length;
+      const totalPages = Math.ceil(totalUsers / itemsPerPage);
+      
+      // Update filters from UI
+      currentFilters.search = document.getElementById('userSearch')?.value || '';
+      currentFilters.status = document.getElementById('userStatusFilter')?.value || '';
+      
+      // Pagination calculations
+      const startIndex = (currentPage - 1) * itemsPerPage;
+      const endIndex = Math.min(startIndex + itemsPerPage, totalUsers);
+      const paginatedUsers = filteredUsers.slice(startIndex, endIndex);
+      
+      const tbody = document.getElementById('usersTable');
+      tbody.innerHTML = paginatedUsers.map(u => {
+        const isSelected = selectedUsers.has(u.id);
+        const lastLogin = u.lastLogin ? new Date(u.lastLogin).toLocaleDateString('ar-EG') : 'لم يسجل دخول بعد';
+        
+        return `
+        <tr class="border-t hover:bg-gray-50 dark:hover:bg-gray-700 ${isSelected ? 'bg-blue-50 dark:bg-blue-900' : ''}">
+          <td class="p-4">
+            <input type="checkbox" class="user-checkbox w-4 h-4 rounded" 
+                   data-user-id="${u.id}" 
+                   ${isSelected ? 'checked' : ''}
+                   onchange="toggleUserSelection('${u.id}')" />
+          </td>
+          <td class="p-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-sm font-medium">
+                ${(u.email || '').charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <div class="font-medium text-gray-900 dark:text-gray-100">${u.email || ''}</div>
+                <div class="text-sm text-gray-500 dark:text-gray-400">ID: ${u.id}</div>
+              </div>
+            </div>
+          </td>
+          <td class="p-4">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" ${u.active!==false?'checked':''} onchange="updateUser('${u.id}', { active: this.checked })" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" /> 
+              <span class="px-2 py-1 text-xs rounded-full font-medium ${
+                u.active !== false ? 
+                'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' : 
+                'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300'
+              }">
+                ${u.active !== false ? 'نشط' : 'غير نشط'}
+              </span>
+            </label>
+          </td>
+          <td class="p-4 text-sm text-gray-500 dark:text-gray-400">
+            <div>${new Date(u.createdAt||Date.now()).toLocaleDateString('ar-EG')}</div>
+            <div class="text-xs">${new Date(u.createdAt||Date.now()).toLocaleTimeString('ar-EG')}</div>
+          </td>
+          <td class="p-4 text-sm text-gray-500 dark:text-gray-400">
+            ${lastLogin}
+          </td>
+          <td class="p-4">
+            <div class="flex flex-wrap gap-2">
+              <button class="btn btn-warning px-3 py-1 rounded-lg text-xs" onclick="resetPasswordPrompt('${u.id}')">
+                <i class="fas fa-key"></i>
+                <span class="hidden sm:inline">إعادة ضبط</span>
+              </button>
+              <button class="btn bg-blue-500 text-white px-3 py-1 rounded-lg text-xs hover:bg-blue-600" onclick="editUser('${u.id}')">
+                <i class="fas fa-edit"></i>
+                <span class="hidden sm:inline">تعديل</span>
+              </button>
+              <button class="btn btn-danger px-3 py-1 rounded-lg text-xs" onclick="deleteUser('${u.id}')">
+                <i class="fas fa-trash"></i>
+                <span class="hidden sm:inline">حذف</span>
+              </button>
+            </div>
+          </td>
+        </tr>`
+      }).join('');
+      
+      // Update pagination UI
+      if (document.getElementById('showingFrom')) {
+        document.getElementById('showingFrom').textContent = totalUsers > 0 ? startIndex + 1 : 0;
+        document.getElementById('showingTo').textContent = endIndex;
+        document.getElementById('totalUsers').textContent = totalUsers;
+        document.getElementById('currentPage').textContent = currentPage;
+        
+        // Update pagination buttons
+        document.getElementById('prevPage').disabled = currentPage <= 1;
+        document.getElementById('nextPage').disabled = currentPage >= totalPages;
+      }
+      
+      // Update stats
+      const allUsers = load(STORAGE.users, []);
+      document.getElementById('statUsers').textContent = allUsers.length;
+    }
+    
+    function toggleUserSelection(userId) {
+      if (selectedUsers.has(userId)) {
+        selectedUsers.delete(userId);
+      } else {
+        selectedUsers.add(userId);
+      }
+      updateSelectionUI();
+    }
+    
+    function editUser(id) {
+      const users = load(STORAGE.users, []);
+      const user = users.find(u => u.id === id);
+      if (!user) return;
+      
+      document.getElementById('userId').value = user.id;
+      document.getElementById('userEmail').value = user.email || '';
+      document.getElementById('userPassword').value = ''; // Always empty for security
+      openUserModal();
+    }
+
+    function openUserModal(){ 
+      document.getElementById('userModal').classList.remove('hidden');
+      setTimeout(() => {
+        document.getElementById('userModal').classList.add('show');
+      }, 10);
+    }
+    
+    function closeUserModal(){ 
+      document.getElementById('userModal').classList.remove('show');
+      setTimeout(() => {
+        document.getElementById('userModal').classList.add('hidden');
+        document.getElementById('userForm').reset();
+        document.getElementById('userId').value='';
+      }, 300);
+    }
+
+    document.getElementById('btnNewUser').addEventListener('click', openUserModal);
+    document.getElementById('userSearch').addEventListener('input', () => {
+      currentPage = 1;
+      renderUsers();
+    });
+    
+    // Enhanced filtering event listeners
+    if (document.getElementById('userStatusFilter')) {
+      document.getElementById('userStatusFilter').addEventListener('change', () => {
+        currentPage = 1;
+        renderUsers();
+      });
+    }
+    
+    if (document.getElementById('userSortBy')) {
+      document.getElementById('userSortBy').addEventListener('change', (e) => {
+        currentSort.field = e.target.value;
+        currentSort.direction = 'desc';
+        renderUsers();
+      });
+    }
+
+    async function createOrUpdateUser(e){
+      e.preventDefault();
+      const idField = document.getElementById('userId');
+      const email = document.getElementById('userEmail').value.trim();
+      const password = document.getElementById('userPassword').value;
+      let users = load(STORAGE.users, []);
+      if (!email) return alert('البريد مطلوب');
+      if (idField.value){
+        const idx = users.findIndex(u=>u.id===idField.value);
+        if (idx<0) return alert('غير موجود');
+        users[idx].email = email;
+        if (password) users[idx].passwordHash = await hash(password);
+        addLog('update_user', { id: users[idx].id, email });
+      } else {
+        if (!password) return alert('كلمة المرور مطلوبة للمستخدم الجديد');
+        if (users.find(u=>u.email===email)) return alert('البريد مستخدم');
+        users.unshift({ id: String(Date.now()), email, active: true, passwordHash: await hash(password), createdAt: Date.now() });
+        addLog('create_user', { email });
+      }
+      save(STORAGE.users, users);
+      closeUserModal();
+      renderUsers();
+    }
+    document.getElementById('userForm').addEventListener('submit', createOrUpdateUser);
+
+    function updateUser(id, patch){
+      const users = load(STORAGE.users, []);
+      const idx = users.findIndex(u=>u.id===id);
+      if (idx<0) return;
+      Object.assign(users[idx], patch);
+      save(STORAGE.users, users);
+      addLog('update_user', { id, patch });
+      renderUsers();
+    }
+
+    function deleteUser(id){
+      const users = load(STORAGE.users, []);
+      const left = users.filter(u=>u.id!==id);
+      save(STORAGE.users, left);
+      addLog('delete_user', { id });
+      renderUsers();
+    }
+
+    async function resetPasswordPrompt(id){
+      const np = prompt('كلمة مرور جديدة:');
+      if(!np) return;
+      const users = load(STORAGE.users, []);
+      const u = users.find(x=>x.id===id);
+      if(!u) return;
+      u.passwordHash = await hash(np);
+      save(STORAGE.users, users);
+      addLog('reset_password', { id });
+      alert('تم التحديث');
+    }
+
+    // ===== Subscribers with subscription/renewal =====
+    function renderSubscribers(){
+      const list = load(STORAGE.subscribers, []);
+      let changed = false;
+      const now = Date.now();
+      // auto-expire
+      list.forEach(s=>{
+        if (s.nextRenewalAt && now >= s.nextRenewalAt && s.active !== false){ s.active = false; changed = true; }
+      });
+      if (changed) save(STORAGE.subscribers, list);
+
+      const tbody = document.getElementById('subscribersTable');
+      tbody.innerHTML = list.map(x => {
+        const start = x.subscriptionStart ? new Date(x.subscriptionStart).toLocaleDateString('ar-EG') : '-';
+        const renewal = x.nextRenewalAt ? new Date(x.nextRenewalAt).toLocaleDateString('ar-EG') : '-';
+        const leftDays = x.nextRenewalAt ? daysLeft(x.nextRenewalAt) : null;
+        const leftBadge = x.nextRenewalAt ? (leftDays > 0 ? `<span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-700">${leftDays} يوم</span>` : `<span class="px-2 py-1 text-xs rounded-full bg-red-100 text-red-700">انتهى</span>`) : '';
+        const activeBadge = x.active!==false ? '<span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-700">نشط</span>' : '<span class="px-2 py-1 text-xs rounded-full bg-gray-200 text-gray-700">موقّف</span>';
+        const plan = x.subscriptionMonths ? `${x.subscriptionMonths} شهر` : '-';
+        return `
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-3 text-sm text-gray-800">${x.name||''}</td>
+          <td class="px-4 py-3 text-sm text-gray-500">${x.email||''}</td>
+          <td class="px-4 py-3 text-sm text-gray-500">${x.phone||''}</td>
+          <td class="px-4 py-3 text-sm">
+            <div class="text-xs text-gray-600">خطة: ${plan}</div>
+            <div class="text-xs">بدء: ${start}</div>
+            <div class="text-xs">تجديد: ${renewal}</div>
+          </td>
+          <td class="px-4 py-3 text-sm">${leftBadge}</td>
+          <td class="px-4 py-3 text-sm">${activeBadge}</td>
+          <td class="px-4 py-3 text-sm font-medium flex flex-wrap gap-2">
+            <button class="btn px-2 py-1 rounded bg-blue-600 text-white hover:bg-blue-700 text-xs" onclick="editSub('${x.id}')">
+              <i class="fas fa-edit"></i>
+              تعديل
+            </button>
+            <button class="btn px-2 py-1 rounded bg-red-600 text-white hover:bg-red-700 text-xs" onclick="delSub('${x.id}')">
+              <i class="fas fa-trash"></i>
+              حذف
+            </button>
+            <button class="btn px-2 py-1 rounded bg-emerald-600 text-white hover:bg-emerald-700 text-xs" onclick="renewSub('${x.id}')">
+              <i class="fas fa-sync"></i>
+              تجديد
+            </button>
+            <button class="btn px-2 py-1 rounded ${x.active!==false?'bg-gray-600':'bg-green-600'} text-white hover:opacity-90 text-xs" onclick="toggleSubActive('${x.id}')">
+              ${x.active!==false?'<i class="fas fa-pause"></i> تعطيل':'<i class="fas fa-play"></i> تفعيل'}
+            </button>
+          </td>
+        </tr>`
+      }).join('');
+    }
+
+    function openSubscriberModal(){ 
+      document.getElementById('subscriberModal').classList.remove('hidden');
+      setTimeout(() => {
+        document.getElementById('subscriberModal').classList.add('show');
+      }, 10);
+    }
+    
+    function closeSubscriberModal(){ 
+      document.getElementById('subscriberModal').classList.remove('show');
+      setTimeout(() => {
+        document.getElementById('subscriberModal').classList.add('hidden');
+        document.getElementById('subscriberForm').reset();
+        document.getElementById('subscriberId').value='';
+        document.getElementById('subDatesInfo').textContent='';
+      }, 300);
+    }
+
+    function editSub(id){
+      const list = load(STORAGE.subscribers, []);
+      const item = list.find(x=>x.id===id);
+      if(!item) return;
+      document.getElementById('subscriberId').value = item.id;
+      document.getElementById('subscriberName').value = item.name||'';
+      document.getElementById('subscriberEmail').value = item.email||'';
+      document.getElementById('subscriberPhone').value = item.phone||'';
+      document.getElementById('subscriberStatus').value = item.status||'معلّق';
+      document.getElementById('subscriberMonths').value = String(item.subscriptionMonths||1);
+      document.getElementById('subscriberActive').checked = item.active!==false;
+      const info = [];
+      if (item.subscriptionStart) info.push(`بدء: ${new Date(item.subscriptionStart).toLocaleDateString('ar-EG')}`);
+      if (item.nextRenewalAt) info.push(`تجديد: ${new Date(item.nextRenewalAt).toLocaleDateString('ar-EG')}`);
+      document.getElementById('subDatesInfo').textContent = info.join(' — ');
+      openSubscriberModal();
+    }
+
+    function delSub(id){
+      const list = load(STORAGE.subscribers, []).filter(x=>x.id!==id);
+      save(STORAGE.subscribers, list);
+      addLog('delete_subscriber', { id });
+      renderSubscribers();
+    }
+
+    document.getElementById('subscriberForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const idField = document.getElementById('subscriberId');
+      const months = parseInt(document.getElementById('subscriberMonths').value||'1', 10);
+      const active = document.getElementById('subscriberActive').checked;
+      const list = load(STORAGE.subscribers, []);
+      const now = Date.now();
+      const payload = {
+        id: idField.value || String(Date.now()),
+        name: document.getElementById('subscriberName').value.trim(),
+        email: document.getElementById('subscriberEmail').value.trim(),
+        phone: document.getElementById('subscriberPhone').value.trim(),
+        status: document.getElementById('subscriberStatus').value || 'معلّق',
+      };
+      const idx = list.findIndex(x=>x.id===payload.id);
+      if (idx>=0){
+        const old = list[idx];
+        const changedMonths = (old.subscriptionMonths||1) !== months;
+        list[idx] = { ...old, ...payload, subscriptionMonths: months, active };
+        if (changedMonths){
+          const base = old.subscriptionStart || now;
+          list[idx].subscriptionStart = base;
+          list[idx].nextRenewalAt = addMonths(base, months);
+        }
+        addLog('update_subscriber', { id: payload.id });
+      } else {
+        const start = now;
+        list.unshift({ ...payload, subscriptionMonths: months, subscriptionStart: start, nextRenewalAt: addMonths(start, months), active: true });
+        addLog('create_subscriber', { id: payload.id, months });
+      }
+      save(STORAGE.subscribers, list);
+      closeSubscriberModal();
+      renderSubscribers();
+    });
+
+    function renewSub(id){
+      const monthsStr = prompt('عدد الأشهر للتجديد (1/3/6/12):', '1');
+      if(!monthsStr) return;
+      const months = Math.max(1, parseInt(monthsStr, 10) || 1);
+      const list = load(STORAGE.subscribers, []);
+      const s = list.find(x=>x.id===id);
+      if(!s) return;
+      const base = (s.nextRenewalAt && s.nextRenewalAt > Date.now()) ? s.nextRenewalAt : Date.now();
+      s.subscriptionMonths = months;
+      s.subscriptionStart = base;
+      s.nextRenewalAt = addMonths(base, months);
+      s.active = true; // تفعيل بعد الدفع
+      save(STORAGE.subscribers, list);
+      addLog('renew_subscriber', { id, months });
+      renderSubscribers();
+    }
+
+    function toggleSubActive(id){
+      const list = load(STORAGE.subscribers, []);
+      const s = list.find(x=>x.id===id);
+      if(!s) return;
+      s.active = !s.active;
+      save(STORAGE.subscribers, list);
+      addLog('toggle_subscriber_active', { id, active: s.active });
+      renderSubscribers();
+    }
+
+    // ===== Settings =====
+    function renderSettings(){
+      const s = Object.assign({ clinicName:'عيادتي', logoUrl:'', currency:'SAR', payments:['Cash'], registrationOpen:true }, load(STORAGE.settings, {}));
+      document.getElementById('clinicName').value = s.clinicName||'';
+      document.getElementById('logoUrl').value = s.logoUrl||'';
+      document.getElementById('currency').value = s.currency||'SAR';
+      document.getElementById('payments').value = (s.payments||[]).join(', ');
+      document.getElementById('registrationOpen').checked = !!s.registrationOpen;
+    }
+    document.getElementById('settingsForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const s = load(STORAGE.settings, {});
+      s.clinicName = document.getElementById('clinicName').value.trim();
+      s.logoUrl = document.getElementById('logoUrl').value.trim();
+      s.currency = document.getElementById('currency').value.trim() || 'SAR';
+      s.payments = document.getElementById('payments').value.split(',').map(x=>x.trim()).filter(Boolean);
+      s.registrationOpen = document.getElementById('registrationOpen').checked;
+      save(STORAGE.settings, s);
+      addLog('save_settings', { registrationOpen: s.registrationOpen });
+      alert('تم حفظ الإعدادات');
+    });
+
+    // Admin credentials change
+    document.getElementById('btnUpdateAdmin').addEventListener('click', async ()=>{
+      const current = load(STORAGE.admin, null);
+      if(!current) return alert('لا توجد بيانات أدمن محفوظة');
+      const currPw = document.getElementById('adminCurrentPass').value;
+      if ((await hash(currPw)) !== current.passHash) return alert('كلمة المرور الحالية غير صحيحة');
+      const newEmail = document.getElementById('adminNewEmail').value.trim();
+      const newPass = document.getElementById('adminNewPass').value;
+      if (newEmail) current.email = newEmail;
+      if (newPass) current.passHash = await hash(newPass);
+      save(STORAGE.admin, current);
+      addLog('change_admin_credentials', { changedEmail: !!newEmail, changedPassword: !!newPass });
+      document.getElementById('adminCurrentPass').value='';
+      document.getElementById('adminNewEmail').value='';
+      document.getElementById('adminNewPass').value='';
+      alert('تم تحديث بيانات الأدمن');
+    });
+
+    // ===== Logs =====
+    function renderLogs(){
+      const list = load(STORAGE.logs, []);
+      const q = (document.getElementById('logSearch').value||'').toLowerCase();
+      const tbody = document.getElementById('logsTable');
+      const filtered = list.filter(l => !q || JSON.stringify(l).toLowerCase().includes(q)).slice(-500);
+      tbody.innerHTML = filtered.reverse().map(l => `
+        <tr class="border-t">
+          <td class="p-3">${new Date(l.at).toLocaleString('ar-EG')}</td>
+          <td class="p-3">${l.by||''}</td>
+          <td class="p-3">${l.action||''}</td>
+          <td class="p-3 text-sm text-gray-500">${l.meta ? JSON.stringify(l.meta) : ''}</td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('logSearch').addEventListener('input', renderLogs);
+    document.getElementById('btnClearLogs').addEventListener('click', ()=>{ if(confirm('مسح جميع السجلات؟')){ save(STORAGE.logs, []); renderLogs(); } });
+
+    // ===== Reports (Summary) =====
+    function renderSummary(){
+      const patients = load(STORAGE.patients, []);
+      const appointments = load(STORAGE.appointments, []);
+      const invoices = load(STORAGE.invoices, []);
+      document.getElementById('statPatients').textContent = patients.length;
+      document.getElementById('statAppointments').textContent = appointments.filter(a=>a.status==='active').length;
+      const revByMonth = invoices.reduce((acc, inv)=>{ const d = new Date(inv.date||Date.now()); const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; acc[k]=(acc[k]||0)+(inv.total||0); return acc; }, {});
+      document.getElementById('statRevenueMonths').textContent = Object.keys(revByMonth).length;
+    }
+
+    // ===== Enhanced Tabs Navigation =====
+    document.querySelectorAll('.tab-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const target = btn.getAttribute('data-tab');
+        
+        // Hide all tabs
+        document.querySelectorAll('.tab').forEach(el=>el.classList.add('hidden'));
+        
+        // Show target tab
+        const targetTab = document.getElementById(`tab-${target}`);
+        if (targetTab) {
+          targetTab.classList.remove('hidden');
+        }
+        
+        // Update button states
+        document.querySelectorAll('.tab-btn').forEach(b=>{
+          b.classList.remove('bg-blue-600','text-white');
+          b.classList.add('bg-gray-100', 'hover:bg-gray-200', 'text-gray-700', 'dark:bg-gray-700', 'dark:text-gray-200', 'dark:hover:bg-gray-600');
+        });
+        
+        btn.classList.remove('bg-gray-100', 'hover:bg-gray-200', 'text-gray-700', 'dark:bg-gray-700', 'dark:text-gray-200', 'dark:hover:bg-gray-600');
+        btn.classList.add('bg-blue-600','text-white');
+        
+        // Initialize specific tab content
+        if (target === 'dashboard') {
+          setTimeout(() => {
+            initCharts();
+            updateDashboardStats();
+          }, 100);
+        } else if (target === 'users') {
+          renderUsers();
+        } else if (target === 'subscribers') {
+          renderSubscribers();
+        } else if (target === 'settings') {
+          renderSettings();
+        } else if (target === 'logs') {
+          renderLogs();
+        }
+        
+        showNotification(`تم الانتقال إلى ${btn.textContent.trim()}`, 'info', 2000);
+      });
+    });
+
+    // ===== Export Helpers =====
+    function toCsv(rows){ return rows.map(r=>r.map(v=>JSON.stringify(v??'')).join(',')).join('\n'); }
+    function downloadBlob(content, name, type){ const a=document.createElement('a'); const blob=new Blob([content], {type}); a.href=URL.createObjectURL(blob); a.download=name; a.click(); URL.revokeObjectURL(a.href); }
+
+    function exportCsv(entity, filename){
+      const map = { users: STORAGE.users, patients: STORAGE.patients, appointments: STORAGE.appointments, invoices: STORAGE.invoices };
+      const data = load(map[entity], []);
+      const keys = Array.from(new Set(data.flatMap(o=>Object.keys(o))));
+      const rows = [keys].concat(data.map(o=>keys.map(k=>o[k])));
+      downloadBlob('\uFEFF'+toCsv(rows), filename, 'text/csv;charset=utf-8');
+      addLog('export_csv', { entity, count: data.length });
+    }
+
+    function exportExcel(entity, filename){ // simple CSV that Excel opens
+      exportCsv(entity, filename.replace(/\.xlsx?$/i, '.csv'));
+    }
+
+    function exportPdfUsers(){
+      const data = load(STORAGE.users, []);
+      const { jsPDF } = window.jspdf || {};
+      if(!jsPDF){ alert('مكتبة PDF غير متاحة'); return }
+      const doc = new jsPDF({ orientation: 'p', unit: 'pt' });
+      doc.setFontSize(14);
+      doc.text('تقرير المستخدمين', 40, 40);
+      const startY = 70;
+      const rowH = 22;
+      doc.setFontSize(10);
+      doc.text('البريد', 40, startY);
+      doc.text('الحالة', 260, startY);
+      doc.text('تاريخ الإنشاء', 360, startY);
+      let y = startY + 14;
+      data.forEach(u=>{
+        doc.text(String(u.email||''), 40, y);
+        doc.text(u.active===false? 'غير نشط' : 'نشط', 260, y);
+        doc.text(new Date(u.createdAt||Date.now()).toLocaleDateString('ar-EG'), 360, y);
+        y += rowH;
+        if (y > 750){ doc.addPage(); y = 60; }
+      });
+      doc.save('users.pdf');
+      addLog('export_pdf', { entity: 'users', count: data.length });
+    }
+
+    // ===== Init =====
+    function initSeed(){
+      // Seed admin creds if missing
+      const admin = load(STORAGE.admin, null);
+      if(!admin){ save(STORAGE.admin, { email: 'admin@clinic.local', passHash: 'fallback_'+Math.abs('admin123'.split('').reduce((h,c)=>((h<<5)-h)+c.charCodeAt(0),0)) }); }
+      // Ensure arrays exist
+      ['users','subscribers','patients','appointments','invoices','logs'].forEach(k=>{ if(!localStorage.getItem(STORAGE[k])) save(STORAGE[k], []); });
+    }
+
+    function renderAll(){ 
+      renderUsers(); 
+      renderSubscribers(); 
+      renderSettings(); 
+      renderLogs(); 
+      renderSummary();
+      
+      // Initialize dashboard features
+      setTimeout(() => {
+        initCharts();
+        updateDashboardStats();
+      }, 500);
+    }
+
+    // ===== Keyboard Shortcuts & Accessibility =====
+    let isKeyboardUser = false;
+    
+    // Detect keyboard usage
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        isKeyboardUser = true;
+        document.body.classList.add('keyboard-user');
+      }
+    });
+    
+    document.addEventListener('mousedown', () => {
+      isKeyboardUser = false;
+      document.body.classList.remove('keyboard-user');
+    });
+    
+    // Global keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      // Alt + key combinations
+      if (e.altKey) {
+        switch(e.key) {
+          case '1':
+            e.preventDefault();
+            document.querySelector('[data-tab="dashboard"]')?.click();
+            showNotification('تم فتح لوحة القيادة', 'info', 2000);
+            break;
+          case '2':
+            e.preventDefault();
+            document.querySelector('[data-tab="users"]')?.click();
+            showNotification('تم فتح إدارة المستخدمين', 'info', 2000);
+            break;
+          case '3':
+            e.preventDefault();
+            document.querySelector('[data-tab="subscribers"]')?.click();
+            showNotification('تم فتح إدارة المشتركين', 'info', 2000);
+            break;
+          case '4':
+            e.preventDefault();
+            document.querySelector('[data-tab="settings"]')?.click();
+            showNotification('تم فتح الإعدادات', 'info', 2000);
+            break;
+          case '5':
+            e.preventDefault();
+            document.querySelector('[data-tab="logs"]')?.click();
+            showNotification('تم فتح السجلات', 'info', 2000);
+            break;
+          case 'n':
+            e.preventDefault();
+            openUserModal();
+            showNotification('فتح نموذج مستخدم جديد', 'info', 2000);
+            break;
+          case 't':
+            e.preventDefault();
+            document.getElementById('themeToggle')?.click();
+            break;
+          case 's':
+            e.preventDefault();
+            document.getElementById('userSearch')?.focus();
+            showNotification('تم التركيز على مربع البحث', 'info', 2000);
+            break;
+          case 'r':
+            e.preventDefault();
+            refreshUsers();
+            break;
+          case 'h':
+            e.preventDefault();
+            showKeyboardShortcuts();
+            break;
+        }
+      }
+      
+      // Escape key to close modals and clear selections
+      if (e.key === 'Escape') {
+        closeUserModal();
+        closeSubscriberModal();
+        if (bulkMode) {
+          toggleBulkMode();
+        }
+      }
+      
+      // Ctrl/Cmd + A to select all in bulk mode
+      if ((e.ctrlKey || e.metaKey) && e.key === 'a' && bulkMode) {
+        e.preventDefault();
+        selectAllUsers();
+        showNotification('تم تحديد جميع المستخدمين', 'success', 2000);
+      }
+      
+      // Arrow keys for pagination
+      if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault();
+        const direction = e.key === 'ArrowLeft' ? 1 : -1;
+        changePage(direction);
+      }
+    });
+    
+    function showKeyboardShortcuts() {
+      const shortcuts = [
+        'Alt + 1: لوحة القيادة',
+        'Alt + 2: إدارة المستخدمين',
+        'Alt + 3: إدارة المشتركين',
+        'Alt + 4: الإعدادات',
+        'Alt + 5: السجلات',
+        'Alt + N: مستخدم جديد',
+        'Alt + T: تغيير المظهر',
+        'Alt + S: التركيز على البحث',
+        'Alt + R: تحديث البيانات',
+        'Alt + H: عرض الاختصارات',
+        'Alt + ←/→: التنقل بين الصفحات',
+        'Ctrl + A: تحديد الكل (في الوضع الجماعي)',
+        'Escape: إغلاق النوافذ وإلغاء التحديد'
+      ];
+      
+      const message = shortcuts.join('\n');
+      alert('اختصارات لوحة المفاتيح:\n\n' + message);
+    }
+    
+    // ARIA live regions for screen readers
+    function announceToScreenReader(message) {
+      const announcement = document.createElement('div');
+      announcement.setAttribute('aria-live', 'polite');
+      announcement.setAttribute('aria-atomic', 'true');
+      announcement.className = 'sr-only';
+      announcement.textContent = message;
+      
+      document.body.appendChild(announcement);
+      
+      setTimeout(() => {
+        document.body.removeChild(announcement);
+      }, 1000);
+    }
+    
+    // Enhanced focus management
+    function manageFocus(targetElement) {
+      if (targetElement && typeof targetElement.focus === 'function') {
+        targetElement.focus();
+        targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+    
+    // Touch gesture support for mobile
+    let touchStartX = 0;
+    let touchStartY = 0;
+    
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    
+    document.addEventListener('touchend', (e) => {
+      if (!touchStartX || !touchStartY) return;
+      
+      const touchEndX = e.changedTouches[0].clientX;
+      const touchEndY = e.changedTouches[0].clientY;
+      
+      const deltaX = touchStartX - touchEndX;
+      const deltaY = touchStartY - touchEndY;
+      
+      // Swipe gestures for tab navigation
+      if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+        const currentTab = document.querySelector('.tab-btn.bg-blue-600');
+        if (currentTab) {
+          const allTabs = Array.from(document.querySelectorAll('.tab-btn'));
+          const currentIndex = allTabs.indexOf(currentTab);
+          
+          if (deltaX > 0 && currentIndex < allTabs.length - 1) {
+            // Swipe left - next tab
+            allTabs[currentIndex + 1].click();
+            showNotification('تم الانتقال إلى التبويب التالي', 'info', 1500);
+          } else if (deltaX < 0 && currentIndex > 0) {
+            // Swipe right - previous tab
+            allTabs[currentIndex - 1].click();
+            showNotification('تم الانتقال إلى التبويب السابق', 'info', 1500);
+          }
+        }
+      }
+      
+      touchStartX = 0;
+      touchStartY = 0;
+    }, { passive: true });
+    
+    // ===== Professional Admin Panel Initialization =====
+    initSeed();
+    renderAll();
+    
+    // Show welcome notification
+    setTimeout(() => {
+      showNotification('مرحباً بك في لوحة تحكم الأدمن المحدثة! اضغط Alt + H لعرض الاختصارات', 'success', 6000);
+    }, 1000);
+    
+    // Enhanced error handling
+    window.addEventListener('error', (e) => {
+      console.error('Error caught:', e.error);
+      showNotification('حدث خطأ غير متوقع. يرجى إعادة تحميل الصفحة.', 'error', 5000);
+    });
+    
+    // Performance monitoring
+    window.addEventListener('load', () => {
+      const loadTime = performance.now();
+      console.log(`Admin panel loaded in ${Math.round(loadTime)}ms`);
+      
+      if (loadTime > 3000) {
+        showNotification('تم تحميل النظام بنجاح. أداء بطيء مرصود.', 'warning', 4000);
+      }
+    });
+
+    // Expose for inline handlers
+    window.updateUser = updateUser;
+    window.deleteUser = deleteUser;
+    window.resetPasswordPrompt = resetPasswordPrompt;
+    window.openSubscriberModal = openSubscriberModal;
+    window.closeSubscriberModal = closeSubscriberModal;
+    window.editSub = editSub;
+    window.delSub = delSub;
+    window.exportCsv = exportCsv;
+    window.exportExcel = exportExcel;
+    window.exportPdfUsers = exportPdfUsers;
+    window.renewSub = renewSub;
+    window.toggleSubActive = toggleSubActive;
+    
+    // Expose new enhanced functions with permissions
+    window.toggleBulkMode = toggleBulkMode;
+    window.clearSelection = clearSelection;
+    window.selectAllUsers = selectAllUsers;
+    window.toggleSelectAll = toggleSelectAll;
+    window.changePage = changePage;
+    window.changeItemsPerPage = changeItemsPerPage;
+    window.sortUsers = sortUsers;
+    window.resetFilters = resetFilters;
+    window.refreshUsers = refreshUsers;
+    window.bulkActivateUsers = bulkActivateUsers;
+    window.bulkDeactivateUsers = bulkDeactivateUsers;
+    window.bulkDeleteUsers = bulkDeleteUsers;
+    window.toggleUserSelection = toggleUserSelection;
+    window.editUser = editUser;
+    window.openUserModal = openUserModal;
+    window.closeUserModal = closeUserModal;
+    window.showNotification = showNotification;
+    window.hideNotification = hideNotification;
+    window.showLoading = showLoading;
+    window.hideLoading = hideLoading;
+    
+    // Permission management functions
+    window.resetPermissions = resetPermissions;
+    window.getCurrentPermissions = getCurrentPermissions;
+    window.setPermissionsInForm = setPermissionsInForm;
+    window.validatePermissions = validatePermissions;
+    window.createOrUpdateUser = createOrUpdateUser;
+    window.initializeEnhancedUserManagement = initializeEnhancedUserManagement;
+    window.generatePermissionsSummary = generatePermissionsSummary;
+    window.addPermissionsSummaryCard = addPermissionsSummaryCard;
+    
+    // Initialize enhanced features when tab switches to users
+    document.addEventListener('DOMContentLoaded', function() {
+      // Initialize when users tab is shown
+      setTimeout(() => {
+        initializeEnhancedUserManagement();
+        addPermissionsSummaryCard();
+      }, 1000);
+    });
+  </script>
+</body>
+</html>

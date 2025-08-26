@@ -1,0 +1,11 @@
+# SPA redirects for clean URLs
+/admin          /Admin.html           200
+/control        /Control%20panel.html 200
+/login          /admin-login.html     200
+/landing        /landing.html         200
+
+# API routes (if any future backend integration)
+/api/*          https://your-api-domain.com/api/:splat  200
+
+# Fallback for 404s
+/*              /landing.html         404

@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>عيادتي — النظام الإداري للعيادات</title>
+  <meta name="description" content="نظام احترافي لإدارة العيادات: المرضى، المواعيد، الأطباء، الفواتير والتقارير.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root{ 
+      --brand:#2563eb; 
+      --brand-dark:#1e40af;
+      --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --gradient-tertiary: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      --shadow-glow: 0 0 50px rgba(59, 130, 246, 0.15);
+    }
+    
+    *{ 
+      font-family: 'Cairo', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, 'Apple Color Emoji','Segoe UI Emoji'; 
+    }
+    
+    .container{ max-width: 110rem }
+    
+    /* Enhanced Hero animated background */
+    .bg-blob{ 
+      position:absolute; 
+      filter: blur(60px); 
+      opacity:.2; 
+      animation: float 20s ease-in-out infinite;
+      background: conic-gradient(from 0deg, #667eea, #764ba2, #f093fb, #f5576c, #4facfe, #00f2fe, #667eea);
+    }
+    .bg-blob.b2{ animation-duration: 25s; animation-delay: -5s }
+    .bg-blob.b3{ animation-duration: 30s; animation-delay: -10s }
+    
+    @keyframes float{ 
+      0%, 100%{ transform: translateY(0) translateX(0) scale(1) rotate(0deg)} 
+      25%{ transform: translateY(-30px) translateX(20px) scale(1.1) rotate(90deg)} 
+      50%{ transform: translateY(-10px) translateX(-15px) scale(0.9) rotate(180deg)}
+      75%{ transform: translateY(25px) translateX(10px) scale(1.05) rotate(270deg)} 
+    }
+
+    /* Enhanced reveal on scroll with stagger */
+    .reveal{ 
+      opacity:0; 
+      transform: translateY(30px); 
+      transition: opacity .8s cubic-bezier(0.4, 0, 0.2, 1), transform .8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .reveal.show{ opacity:1; transform: translateY(0) }
+    .reveal:nth-child(odd){ transform: translateY(30px) translateX(-20px) }
+    .reveal:nth-child(even){ transform: translateY(30px) translateX(20px) }
+    .reveal.show:nth-child(odd), .reveal.show:nth-child(even){ transform: translateY(0) translateX(0) }
+
+    /* Enhanced gradient underline with animation */
+    .underline-gradient{ position:relative; display:inline-block }
+    .underline-gradient:after{ 
+      content:''; 
+      position:absolute; 
+      right:0; 
+      bottom:-8px; 
+      width:0%; 
+      height:6px; 
+      border-radius:6px; 
+      background: linear-gradient(90deg,#60a5fa,#a78bfa,#34d399,#f59e0b); 
+      opacity:.4;
+      transition: width 0.6s ease;
+    }
+    .underline-gradient:hover:after{ width:100% }
+
+    /* Enhanced badge with glow effect */
+    .badge{ 
+      display:inline-flex; 
+      align-items:center; 
+      gap:.4rem; 
+      padding:.3rem .8rem; 
+      border-radius:999px; 
+      font-size:.75rem; 
+      font-weight:700;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    /* Enhanced accordion with smooth animation */
+    .faq-a{ 
+      max-height:0; 
+      overflow:hidden; 
+      transition: max-height .5s cubic-bezier(0.4, 0, 0.2, 1), padding .5s ease;
+      padding: 0;
+    }
+    .faq.open .faq-a{ 
+      max-height: 300px;
+      padding-top: 0.5rem;
+    }
+    .faq{ 
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .faq:hover{ 
+      background-color: rgba(248, 250, 252, 0.8);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    /* Enhanced button animations */
+    .btn{ 
+      transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn:hover{ 
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: var(--shadow-xl);
+    }
+    .btn:active{ 
+      transform: translateY(-1px) scale(.98);
+    }
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    /* Glass morphism effect */
+    .glass {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+
+    /* Gradient text */
+    .gradient-text {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Card hover effects */
+    .feature-card {
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-card:hover {
+      transform: translateY(-8px) rotate(1deg);
+      box-shadow: var(--shadow-xl);
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      transition: left 0.5s;
+    }
+    .feature-card:hover::before {
+      left: 100%;
+    }
+
+    /* Pricing card enhancements */
+    .pricing-card {
+      transition: all .4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .pricing-card:hover {
+      transform: translateY(-12px) scale(1.02);
+      box-shadow: var(--shadow-xl), var(--shadow-glow);
+    }
+
+    /* Floating animation for icons */
+    @keyframes iconFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(5deg); }
+    }
+    .floating-icon {
+      animation: iconFloat 3s ease-in-out infinite;
+    }
+
+    /* Particle background */
+    .particles {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      background: rgba(255,255,255,0.1);
+      border-radius: 50%;
+      animation: particleFloat 15s infinite linear;
+    }
+    @keyframes particleFloat {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Enhanced navbar */
+    .navbar {
+      transition: all 0.3s ease;
+    }
+    .navbar.scrolled {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    /* Loading animation */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .pulse { animation: pulse 2s infinite; }
+
+    /* Responsive improvements */
+    @media (max-width: 768px) {
+      .bg-blob { width: 300px; height: 300px; }
+      .reveal:nth-child(odd), .reveal:nth-child(even) { transform: translateY(20px) translateX(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <!-- NAV -->
+  <header class="navbar fixed top-0 z-50 w-full transition-all duration-300 backdrop-blur-md bg-white/80 border-b border-slate-200/50">
+    <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3 font-extrabold text-xl text-slate-900 transition-transform hover:scale-105">
+        <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 text-white shadow-lg floating-icon">
+          <i class="fa-solid fa-hospital text-lg"></i>
+        </span>
+        <span class="gradient-text">عيادتي</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-8 text-[15px] font-medium">
+        <a href="#features" class="hover:text-blue-700 transition-all hover:scale-105 relative group">
+          المميزات
+          <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-blue-600 transition-all group-hover:w-full"></span>
+        </a>
+        <a href="#pricing" class="hover:text-blue-700 transition-all hover:scale-105 relative group">
+          الأسعار
+          <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-blue-600 transition-all group-hover:w-full"></span>
+        </a>
+        <a href="#faq" class="hover:text-blue-700 transition-all hover:scale-105 relative group">
+          الأسئلة
+          <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-blue-600 transition-all group-hover:w-full"></span>
+        </a>
+        <a href="#contact" class="hover:text-blue-700 transition-all hover:scale-105 relative group">
+          تواصل
+          <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-blue-600 transition-all group-hover:w-full"></span>
+        </a>
+      </nav>
+      <div class="flex items-center gap-3">
+        <a href="Control panel.html" class="btn px-6 py-3 rounded-xl text-white bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 shadow-lg font-semibold">
+          <i class="fa-solid fa-rocket ml-2"></i>
+          جرّبه الآن
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="relative overflow-hidden min-h-screen flex items-center">
+    <!-- Particle Background -->
+    <div class="particles absolute inset-0 -z-10"></div>
+    
+    <!-- Enhanced Animated Background -->
+    <div class="absolute inset-0 -z-10">
+      <div class="bg-blob b1 w-[500px] h-[500px] rounded-full -top-32 -right-16"></div>
+      <div class="bg-blob b2 w-[600px] h-[600px] rounded-full top-20 left-1/4"></div>
+      <div class="bg-blob b3 w-[450px] h-[450px] rounded-full -bottom-32 -left-16"></div>
+    </div>
+    
+    <div class="container mx-auto px-4 py-32 md:py-40">
+      <div class="grid md:grid-cols-2 gap-16 items-center">
+        <div class="reveal">
+          <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full glass text-blue-700 text-sm font-semibold mb-6">
+            <i class="fa-solid fa-sparkles text-yellow-500"></i> 
+            <span>إصدار حديث — أفضل تجربة لإدارة العيادات</span>
+          </div>
+          
+          <h1 class="text-5xl md:text-7xl font-black leading-tight mb-6">
+            <span class="gradient-text">كل ما تحتاجه</span><br>
+            لإدارة <span class="underline-gradient">العيادة</span><br>
+            في مكان واحد
+          </h1>
+          
+          <p class="text-slate-600 text-xl leading-relaxed mb-8 max-w-lg">
+            نظام سحابي بسيط وقوي لإدارة المرضى، المواعيد، الأطباء، الفواتير والتقارير — مع واجهة عربية سهلة وأنيميشن سلس.
+          </p>
+          
+          <div class="flex flex-wrap gap-4 mb-8">
+            <a href="#pricing" class="btn px-8 py-4 rounded-2xl text-white bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 shadow-2xl text-lg font-semibold">
+              <i class="fa-solid fa-crown ml-2"></i>
+              الخطط والأسعار
+            </a>
+            <a href="Control panel.html" class="btn px-8 py-4 rounded-2xl glass border border-white/30 hover:bg-white/20 text-lg font-semibold">
+              <i class="fa-solid fa-play ml-2"></i>
+              استعراض سريع
+            </a>
+          </div>
+          
+          <div class="flex items-center gap-6 text-sm text-slate-500">
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 bg-emerald-500 rounded-full pulse"></div>
+              <i class="fa-solid fa-shield-halved text-emerald-600"></i> 
+              بياناتك آمنة
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 bg-blue-500 rounded-full pulse"></div>
+              <i class="fa-solid fa-check-circle text-blue-600"></i> 
+              تجربة مجانية
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 bg-purple-500 rounded-full pulse"></div>
+              <i class="fa-solid fa-clock text-purple-600"></i> 
+              دعم 24/7
+            </div>
+          </div>
+        </div>
+        
+        <div class="reveal">
+          <div class="relative mx-auto max-w-2xl">
+            <!-- Main Hero Card -->
+            <div class="aspect-[4/3] rounded-3xl glass border border-white/30 shadow-2xl overflow-hidden backdrop-blur-xl">
+              <div class="h-full w-full grid place-items-center p-8 relative">
+                <!-- Floating Elements -->
+                <div class="absolute top-6 right-6 w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center text-white text-2xl floating-icon">
+                  <i class="fa-solid fa-stethoscope"></i>
+                </div>
+                <div class="absolute bottom-6 left-6 w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center text-white floating-icon" style="animation-delay: 1s">
+                  <i class="fa-solid fa-heartbeat"></i>
+                </div>
+                <div class="absolute top-1/4 left-8 w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-600 rounded-lg flex items-center justify-center text-white floating-icon" style="animation-delay: 2s">
+                  <i class="fa-solid fa-pills"></i>
+                </div>
+                
+                <div class="text-center z-10">
+                  <div class="text-8xl mb-6 floating-icon">🩺</div>
+                  <h3 class="text-2xl font-bold text-slate-800 mb-2">واجهة سهلة</h3>
+                  <p class="text-slate-600">إدارة متكاملة — تقارير فورية</p>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Floating Badges -->
+            <div class="absolute -top-6 -left-6 badge bg-gradient-to-r from-emerald-500 to-green-600 text-white shadow-lg">
+              <i class="fa-solid fa-star"></i> تجربة سلسة
+            </div>
+            <div class="absolute -bottom-6 -right-6 badge bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-lg">
+              <i class="fa-solid fa-globe"></i> واجهة عربية
+            </div>
+            <div class="absolute top-1/2 -right-8 badge bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-lg">
+              <i class="fa-solid fa-shield-halved"></i> آمن 100%
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" class="py-20 md:py-32 bg-gradient-to-br from-slate-50 to-white relative overflow-hidden">
+    <!-- Background decoration -->
+    <div class="absolute inset-0 bg-grid-slate-100 [mask-image:linear-gradient(0deg,white,rgba(255,255,255,0.6))] opacity-25"></div>
+    
+    <div class="container mx-auto px-4 relative">
+      <div class="text-center max-w-4xl mx-auto reveal mb-16">
+        <div class="inline-block badge bg-blue-50 text-blue-600 mb-4">
+          <i class="fa-solid fa-magic-wand-sparkles"></i> مميزات متطورة
+        </div>
+        <h2 class="text-4xl md:text-6xl font-black mb-6">
+          <span class="gradient-text">مميزات تُسهل</span><br>
+          عملك اليومي
+        </h2>
+        <p class="text-xl text-slate-600 leading-relaxed">كل أداة صُممت لتُنجز أكثر بوقت أقل — تفاعل سريع وأنيميشن مريح للعين.</p>
+      </div>
+      
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div class="reveal feature-card p-8 rounded-3xl glass border border-white/30 hover:shadow-2xl group">
+          <div class="relative mb-6">
+            <div class="h-16 w-16 grid place-items-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-lg group-hover:scale-110 transition-transform duration-300">
+              <i class="fa-solid fa-user-injured text-2xl"></i>
+            </div>
+            <div class="absolute -top-2 -right-2 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
+              <i class="fa-solid fa-check text-white text-xs"></i>
+            </div>
+          </div>
+          <h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-blue-600 transition-colors">إدارة المرضى</h3>
+          <p class="text-slate-600 leading-relaxed">ملفات المرضى، التاريخ الطبي، بيانات التواصل، ملاحظات الطبيب والمرفقات.</p>
+        </div>
+        
+        <div class="reveal feature-card p-8 rounded-3xl glass border border-white/30 hover:shadow-2xl group">
+          <div class="relative mb-6">
+            <div class="h-16 w-16 grid place-items-center rounded-2xl bg-gradient-to-br from-emerald-500 to-green-600 text-white shadow-lg group-hover:scale-110 transition-transform duration-300">
+              <i class="fa-solid fa-calendar-check text-2xl"></i>
+            </div>
+            <div class="absolute -top-2 -right-2 w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center">
+              <i class="fa-solid fa-brain text-white text-xs"></i>
+            </div>
+          </div>
+          <h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-emerald-600 transition-colors">المواعيد الذكية</h3>
+          <p class="text-slate-600 leading-relaxed">حجوزات، تذكيرات، حالات المواعيد، وتصفية سريعة مع عرض واضح.</p>
+        </div>
+        
+        <div class="reveal feature-card p-8 rounded-3xl glass border border-white/30 hover:shadow-2xl group">
+          <div class="relative mb-6">
+            <div class="h-16 w-16 grid place-items-center rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-lg group-hover:scale-110 transition-transform duration-300">
+              <i class="fa-solid fa-user-md text-2xl"></i>
+            </div>
+            <div class="absolute -top-2 -right-2 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
+              <i class="fa-solid fa-star text-white text-xs"></i>
+            </div>
+          </div>
+          <h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-purple-600 transition-colors">إدارة الأطباء</h3>
+          <p class="text-slate-600 leading-relaxed">بيانات الأطباء، الجداول والاختصاصات، وإسناد المواعيد بسهولة.</p>
+        </div>
+        
+        <div class="reveal feature-card p-8 rounded-3xl glass border border-white/30 hover:shadow-2xl group">
+          <div class="relative mb-6">
+            <div class="h-16 w-16 grid place-items-center rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-lg group-hover:scale-110 transition-transform duration-300">
+              <i class="fa-solid fa-receipt text-2xl"></i>
+            </div>
+            <div class="absolute -top-2 -right-2 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
+              <i class="fa-solid fa-chart-line text-white text-xs"></i>
+            </div>
+          </div>
+          <h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-amber-600 transition-colors">فواتير وتقارير</h3>
+          <p class="text-slate-600 leading-relaxed">إنشاء فواتير، تتبّع الإيرادات، وتحليلات شهرية مختصرة.</p>
+        </div>
+        
+        <div class="reveal feature-card p-8 rounded-3xl glass border border-white/30 hover:shadow-2xl group">
+          <div class="relative mb-6">
+            <div class="h-16 w-16 grid place-items-center rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-lg group-hover:scale-110 transition-transform duration-300">
+              <i class="fa-solid fa-shield-halved text-2xl"></i>
+            </div>
+            <div class="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center">
+              <i class="fa-solid fa-lock text-white text-xs"></i>
+            </div>
+          </div>
+          <h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-rose-600 transition-colors">صلاحيات وأمان</h3>
+          <p class="text-slate-600 leading-relaxed">أدوار متعددة (أدمن/طبيب/استقبال) ومراقبة نشاط مبسطة.</p>
+        </div>
+        
+        <div class="reveal feature-card p-8 rounded-3xl glass border border-white/30 hover:shadow-2xl group">
+          <div class="relative mb-6">
+            <div class="h-16 w-16 grid place-items-center rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white shadow-lg group-hover:scale-110 transition-transform duration-300">
+              <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
+            </div>
+            <div class="absolute -top-2 -right-2 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
+              <i class="fa-solid fa-bolt text-white text-xs"></i>
+            </div>
+          </div>
+          <h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-cyan-600 transition-colors">سحابي وخفيف</h3>
+          <p class="text-slate-600 leading-relaxed">أعمل من أي مكان؛ أداء عالٍ بدون تعقيد.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing" class="py-16 md:py-24 bg-slate-50">
+    <div class="container mx-auto px-4">
+      <div class="text-center max-w-3xl mx-auto reveal">
+        <h2 class="text-3xl md:text-4xl font-extrabold">خطط الاشتراك المرنة</h2>
+        <p class="mt-3 text-slate-600">اختر المدة المناسبة لعيادتك — خصومات على الخطط الأطول.</p>
+      </div>
+      <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <style>
+          /* subtle hover motion for pricing cards */
+          .price:hover{ transform: translateY(-6px) scale(1.01); box-shadow: 0 20px 40px -15px rgba(2,6,23,.25) }
+          .price{ transition: transform .25s ease, box-shadow .25s ease }
+        </style>
+        <!-- 1 month -->
+        <div class="reveal p-6 rounded-2xl border border-slate-200 bg-white hover:shadow-xl transition">
+          <div class="badge bg-blue-50 text-blue-700"><i class="fa-solid fa-clock"></i> شهر واحد</div>
+          <div class="mt-4 text-4xl font-extrabold">59<span class="text-base font-bold text-slate-500"> ج.م</span></div>
+          <p class="mt-2 text-slate-600">مناسب للتجربة والعيادات الصغيرة.</p>
+          <ul class="mt-4 space-y-2 text-sm text-slate-600">
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> عدد غير محدود من المرضى</li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> إدارة المواعيد</li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> صلاحيات أساسية</li>
+          </ul>
+          <a href="admin-login.html" class="mt-6 inline-flex w-full justify-center btn px-4 py-3 rounded-xl text-white bg-blue-600 hover:bg-blue-700">ابدأ الآن</a>
+        </div>
+        <!-- 3 months -->
+        <div class="reveal p-6 rounded-2xl border border-slate-200 bg-white hover:shadow-xl transition">
+          <div class="badge bg-emerald-50 text-emerald-700"><i class="fa-solid fa-fire"></i> 3 أشهر</div>
+          <div class="mt-4 text-4xl font-extrabold">149<span class="text-base font-bold text-slate-500"> ج.م</span></div>
+          <p class="mt-2 text-slate-600">أفضل قيمة للعيادات النامية.</p>
+          <ul class="mt-4 space-y-2 text-sm text-slate-600">
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> كل مزايا خطة الشهر</li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> تقارير أساسية</li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> دعم أولوية</li>
+          </ul>
+          <a href="admin-login.html" class="mt-6 inline-flex w-full justify-center btn px-4 py-3 rounded-xl text-white bg-emerald-600 hover:bg-emerald-700">ابدأ الآن</a>
+        </div>
+        <!-- 6 months -->
+        <div class="reveal p-6 rounded-2xl border-2 border-indigo-300 bg-white shadow-lg relative">
+          <div class="absolute -top-3 right-3 badge bg-indigo-600 text-white"><i class="fa-solid fa-star"></i> الأكثر شيوعًا</div>
+          <div class="badge bg-indigo-50 text-indigo-700"><i class="fa-solid fa-gem"></i> 6 أشهر</div>
+          <div class="mt-4 text-4xl font-extrabold">279<span class="text-base font-bold text-slate-500"> ج.م</span></div>
+          <p class="mt-2 text-slate-600">خصم إضافي مع مزايا متقدمة.</p>
+          <ul class="mt-4 space-y-2 text-sm text-slate-600">
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> تقارير متقدمة</li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> صلاحيات موسعة</li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> تصدير CSV / PDF</li>
+          </ul>
+          <a href="admin-login.html" class="mt-6 inline-flex w-full justify-center btn px-4 py-3 rounded-xl text-white bg-indigo-600 hover:bg-indigo-700">ابدأ الآن</a>
+        </div>
+        <!-- 12 months -->
+        <div class="reveal p-6 rounded-2xl border border-slate-200 bg-white hover:shadow-xl transition">
+          <div class="badge bg-rose-50 text-rose-700"><i class="fa-solid fa-badge-percent"></i> 12 شهر</div>
+          <div class="mt-4 text-4xl font-extrabold">499<span class="text-base font-bold text-slate-500"> ج.م</span></div>
+          <p class="mt-2 text-slate-600">أقل تكلفة سنويًا مع جميع المزايا.</p>
+          <ul class="mt-4 space-y-2 text-sm text-slate-600">
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> كل المزايا دون قيود</li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> دعم VIP</li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> تحديثات مميزات مستمرة</li>
+          </ul>
+          <a href="admin-login.html" class="mt-6 inline-flex w-full justify-center btn px-4 py-3 rounded-xl text-white bg-rose-600 hover:bg-rose-700">ابدأ الآن</a>
+        </div>
+      </div>
+      <p class="reveal mt-6 text-center text-sm text-slate-500">الأسعار إرشادية ويمكن تخصيصها حسب احتياج العيادة.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="py-16 md:py-24 bg-white">
+    <div class="container mx-auto px-4">
+      <div class="text-center max-w-2xl mx-auto reveal">
+        <h2 class="text-3xl md:text-4xl font-extrabold">أسئلة شائعة</h2>
+        <p class="mt-3 text-slate-600">ملخص سريع لأكثر الاستفسارات شيوعًا.</p>
+      </div>
+      <div class="mt-10 grid md:grid-cols-2 gap-6">
+        <div class="reveal faq rounded-xl border border-slate-200 bg-slate-50 p-5">
+          <button class="w-full text-right font-bold flex items-center justify-between">هل يوجد تجربة مجانية؟ <i class="fa-solid fa-chevron-down text-slate-500"></i></button>
+          <div class="faq-a pr-1 pt-2 text-slate-600">نعم، يمكنك الضغط على “جرّبه الآن” لاستعراض اللوحة مباشرة.</div>
+        </div>
+        <div class="reveal faq rounded-xl border border-slate-200 bg-slate-50 p-5">
+          <button class="w-full text-right font-bold flex items-center justify-between">كيف تتم إدارة الصلاحيات؟ <i class="fa-solid fa-chevron-down text-slate-500"></i></button>
+          <div class="faq-a pr-1 pt-2 text-slate-600">هناك ثلاث أدوار رئيسية: مسؤول النظام، طبيب، موظف استقبال — لكل دور صلاحيات محددة.</div>
+        </div>
+        <div class="reveal faq rounded-xl border border-slate-200 bg-slate-50 p-5">
+          <button class="w-full text-right font-bold flex items-center justify-between">هل أدخل بياناتي الحالية؟ <i class="fa-solid fa-chevron-down text-slate-500"></i></button>
+          <div class="faq-a pr-1 pt-2 text-slate-600">نعم، النظام يدعم إضافة المرضى والمواعيد، ويمكن التصدير لاحقًا بصيغ CSV/PDF.</div>
+        </div>
+        <div class="reveal faq rounded-xl border border-slate-200 bg-slate-50 p-5">
+          <button class="w-full text-right font-bold flex items-center justify-between">هل البيانات آمنة؟ <i class="fa-solid fa-chevron-down text-slate-500"></i></button>
+          <div class="faq-a pr-1 pt-2 text-slate-600">نستخدم معايير أمان وحدود صلاحيات، ويمكن تفعيل نسخ احتياطي عند الربط بخادم.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT / CTA -->
+  <section id="contact" class="py-16 md:py-24 bg-gradient-to-br from-blue-600 to-indigo-700 text-white">
+    <div class="container mx-auto px-4">
+      <div class="grid md:grid-cols-2 gap-10 items-center">
+        <div class="reveal">
+          <h2 class="text-3xl md:text-4xl font-extrabold">هل تريد بدء استخدام النظام اليوم؟</h2>
+          <p class="mt-3 text-blue-100">تواصل معنا لتهيئة النظام لعملك، أو سجّل دخولك وابدأ مباشرة.</p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="admin-login.html" class="btn px-5 py-3 rounded-xl bg-white text-blue-700 hover:bg-blue-50">دخول الأدمن</a>
+            <a href="Control panel.html" class="btn px-5 py-3 rounded-xl bg-indigo-900/40 border border-white/20 hover:bg-indigo-900/60">تجربة المستخدم</a>
+          </div>
+        </div>
+        <form class="reveal bg-white/10 rounded-2xl p-5 border border-white/20 backdrop-blur">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <input class="px-3 py-2 rounded-lg bg-white/90 text-slate-800 placeholder-slate-500" placeholder="اسمك" />
+            <input class="px-3 py-2 rounded-lg bg-white/90 text-slate-800 placeholder-slate-500" placeholder="البريد الإلكتروني" />
+          </div>
+          <textarea class="mt-3 w-full px-3 py-2 rounded-lg bg-white/90 text-slate-800 placeholder-slate-500" rows="4" placeholder="كيف يمكننا مساعدتك؟"></textarea>
+          <button type="button" class="mt-3 btn px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600">إرسال</button>
+          <p class="mt-2 text-xs text-blue-100">نموذج توضيحي — يمكن ربطه لاحقًا بنموذج فعلي.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer class="py-8 bg-white border-t border-slate-100 text-slate-500 text-sm">
+    <div class="container mx-auto px-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-heart text-rose-500"></i>
+        صُنع بحب — عيادتي © <span id="year"></span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a class="hover:text-slate-700" href="#features">المميزات</a>
+        <a class="hover:text-slate-700" href="#pricing">الأسعار</a>
+        <a class="hover:text-slate-700" href="#faq">الأسئلة</a>
+        <a class="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-white bg-emerald-600 hover:bg-emerald-700 shadow" target="_blank" rel="noopener" id="whatsappBtn">
+          <i class="fa-brands fa-whatsapp text-lg"></i>
+          تواصل واتساب
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Enhanced smooth scroll for same-page anchors
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', (e)=>{
+        const id = a.getAttribute('href');
+        if (id.length>1){ 
+          e.preventDefault(); 
+          const target = document.querySelector(id);
+          if (target) {
+            target.scrollIntoView({behavior:'smooth', block:'start'}); 
+            history.pushState(null, null, id);
+          }
+        }
+      });
+    });
+
+    // Enhanced navbar scroll effect
+    const navbar = document.querySelector('.navbar');
+    let lastScrollY = window.scrollY;
+    
+    function updateNavbar() {
+      const currentScrollY = window.scrollY;
+      
+      if (currentScrollY > 100) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+      
+      if (currentScrollY > lastScrollY && currentScrollY > 200) {
+        navbar.style.transform = 'translateY(-100%)';
+      } else {
+        navbar.style.transform = 'translateY(0)';
+      }
+      
+      lastScrollY = currentScrollY;
+    }
+
+    // Enhanced reveal on scroll
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach((en, index) => { 
+        if (en.isIntersecting) { 
+          setTimeout(() => {
+            en.target.classList.add('show');
+          }, index * 150);
+          io.unobserve(en.target); 
+        } 
+      });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: .15 });
+    document.querySelectorAll('.reveal').forEach(el=> io.observe(el));
+
+    // Enhanced FAQ
+    document.querySelectorAll('.faq button').forEach(btn=>{
+      btn.addEventListener('click',(e) => {
+        e.preventDefault();
+        const faq = btn.closest('.faq');
+        const isOpen = faq.classList.contains('open');
+        
+        document.querySelectorAll('.faq.open').forEach(openFaq => {
+          if (openFaq !== faq) {
+            openFaq.classList.remove('open');
+            const chevron = openFaq.querySelector('button i');
+            chevron.style.transform = 'rotate(0deg)';
+          }
+        });
+        
+        faq.classList.toggle('open', !isOpen);
+        const chevron = btn.querySelector('i');
+        chevron.style.transform = faq.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0deg)';
+        chevron.style.transition = 'transform 0.3s ease';
+      })
+    });
+
+    // Particle system
+    function createParticles() {
+      const particleContainer = document.querySelector('.particles');
+      if (!particleContainer) return;
+      
+      const particleCount = window.innerWidth < 768 ? 15 : 30;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        
+        const size = Math.random() * 4 + 2;
+        const startX = Math.random() * 100;
+        const duration = Math.random() * 25 + 20;
+        const delay = Math.random() * 25;
+        
+        particle.style.cssText = `
+          width: ${size}px; height: ${size}px; left: ${startX}%;
+          animation-duration: ${duration}s; animation-delay: ${delay}s;
+        `;
+        
+        particleContainer.appendChild(particle);
+      }
+    }
+
+    // Button ripple effects
+    document.querySelectorAll('.btn').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        const ripple = document.createElement('span');
+        const rect = this.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const x = e.clientX - rect.left - size / 2;
+        const y = e.clientY - rect.top - size / 2;
+        
+        ripple.style.cssText = `
+          position: absolute; border-radius: 50%; pointer-events: none;
+          width: ${size}px; height: ${size}px; left: ${x}px; top: ${y}px;
+          background: rgba(255,255,255,0.3); animation: ripple 0.6s linear;
+        `;
+        
+        this.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 600);
+      });
+    });
+
+    // Add ripple CSS
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes ripple { to { transform: scale(2); opacity: 0; } }
+      .btn { position: relative; overflow: hidden; }
+    `;
+    document.head.appendChild(style);
+
+    // Parallax effect
+    function parallaxEffect() {
+      const scrolled = window.pageYOffset;
+      const parallaxElements = document.querySelectorAll('.bg-blob');
+      
+      parallaxElements.forEach((element, index) => {
+        const speed = (index + 1) * 0.05;
+        element.style.transform = `translateY(${scrolled * speed}px)`;
+      });
+    }
+
+    // Performance throttling
+    let ticking = false;
+    function requestTick() {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          updateNavbar(); parallaxEffect(); ticking = false;
+        });
+        ticking = true;
+      }
+    }
+    
+    window.addEventListener('scroll', requestTick);
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', createParticles);
+
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // WhatsApp button
+    const whatsappBtn = document.getElementById('whatsappBtn');
+    const phone = '201001234567';
+    const msg = encodeURIComponent('مرحبًا، أريد معلومات عن نظام إدارة العيادة');
+    whatsappBtn.href = `https://wa.me/${phone}?text=${msg}`;
+  </script>
+</body>
+</html>

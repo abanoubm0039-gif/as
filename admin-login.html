@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تسجيل دخول الأدمن</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+  <style>
+    body { font-family: 'Cairo', sans-serif; }
+    @keyframes fadeIn { from {opacity:0} to {opacity:1} }
+    @keyframes slideUp { from {transform: translateY(20px); opacity:.5} to {transform: translateY(0); opacity:1} }
+    /* Add Font Awesome CDN */
+    @import url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css");
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-100 to-purple-100 grid place-items-center p-4" style="background-image: url('https://source.unsplash.com/random/1920x1080'); background-size: cover; background-position: center;">
+  <div class="w-full max-w-md sm:max-w-sm">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 animate__animated animate__fadeIn animate__faster" >
+      <div class="text-center mb-6">
+        <div class="mx-auto w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mb-4">🏥</div>
+        <h1 class="text-2xl font-bold text-gray-800">تسجيل دخول الأدمن</h1>
+        <p class="text-gray-600 mt-1">ادخل باستخدام بيانات الأدمن فقط</p>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-sm text-gray-700 mb-1">البريد الإلكتروني</label>
+          <div class="relative">
+            <input id="email" type="email" class="w-full border rounded-md px-4 py-3 pl-10 text-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="admin@clinic.local" required />
+            <div class="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+              <i class="fas fa-envelope text-gray-400"></i>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm text-gray-700 mb-1">كلمة المرور</label>
+          <div class="relative">
+            <input id="password" type="password" class="w-full border rounded-md px-4 py-3 pl-10 text-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="••••••••" required />
+            <div class="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+              <i class="fas fa-lock text-gray-400"></i>
+            </div>
+          </div>
+        </div>
+        <div id="error" class="text-sm text-red-600 hidden"></div>
+        <button class="w-full py-2 rounded-md bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white transition-colors duration-300 hover:scale-105 transform transition-transform">دخول</button>
+      </form>
+      <div class="text-center mt-4"></div>
+        <a href="#" class="text-sm text-blue-500 hover:text-blue-600">نسيت كلمة المرور؟</a>
+      </div>
+      <div class="text-center mt-4 text-xs text-gray-500">نسخة تجريبية بدون خادم - البيانات تُحفظ محليًا</div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE = {
+      admin: 'clinic_admin_credentials',
+      session: 'clinic_admin_session'
+    };
+
+    async function hash(str){
+      if (window.crypto?.subtle) {
+        const enc = new TextEncoder().encode(str)
+        const buf = await crypto.subtle.digest('SHA-256', enc)
+        return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('')
+      } else {
+        // simple fallback
+        let h=0; for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i); h|=0} return 'fallback_'+Math.abs(h)
+      }
+    }
+
+    function loadAdmin(){ try {return JSON.parse(localStorage.getItem(STORAGE.admin))||null} catch {return null} }
+    function saveAdmin(obj){ localStorage.setItem(STORAGE.admin, JSON.stringify(obj)) }
+
+    // Seed default admin if missing
+    (async function ensureSeed(){
+      const a = loadAdmin()
+      if(!a){
+        const passHash = await hash('admin123')
+        saveAdmin({ email: 'admin@clinic.local', passHash })
+      }
+      // Prefill
+      const current = loadAdmin()
+      document.getElementById('email').value = current?.email || 'admin@clinic.local'
+    })()
+
+    document.getElementById('loginForm').addEventListener('submit', async (e)=>{
+      e.preventDefault()
+      const email = document.getElementById('email').value.trim()
+      const password = document.getElementById('password').value
+      const cred = loadAdmin()
+      const errorEl = document.getElementById('error')
+      if(!cred){ errorEl.textContent='لا توجد بيانات أدمن، تواصل مع المسؤول'; errorEl.classList.remove('hidden'); return }
+      const ok = cred.email===email && (await hash(password))===cred.passHash
+      if(!ok){
+        errorEl.textContent='بيانات الدخول غير صحيحة';
+        errorEl.classList.remove('hidden');
+        document.getElementById('email').classList.add('animate__animated', 'animate__shakeX');
+        document.getElementById('password').classList.add('animate__animated', 'animate__shakeX');
+        setTimeout(() => {
+          document.getElementById('email').classList.remove('animate__animated', 'animate__shakeX');
+          document.getElementById('password').classList.remove('animate__animated', 'animate__shakeX');
+        }, 1000);
+        return;
+      }
+      // set session
+      localStorage.setItem(STORAGE.session, JSON.stringify({ at: Date.now(), email }))
+      window.location.href = 'Admin.html'
+    })
+  </script>
+</body>
+</html>

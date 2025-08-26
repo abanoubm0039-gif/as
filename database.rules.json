@@ -1,0 +1,23 @@
+{
+  "rules": {
+    "clinic-system": {
+      ".read": true,
+      ".write": true,
+      "users": {
+        ".indexOn": ["email", "id"]
+      },
+      "clinics": {
+        "$clinicId": {
+          ".read": true,
+          ".write": true
+        }
+      },
+      "userClinics": {
+        "$userId": {
+          ".read": true,
+          ".write": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+[build]
+  # Build command (not needed for static files)
+  command = ""
+  
+  # Directory to publish (current directory)
+  publish = "."
+
+# Redirect rules for SPA behavior
+[[redirects]]
+  from = "/admin"
+  to = "/Admin.html"
+  status = 200
+
+[[redirects]]
+  from = "/control"
+  to = "/Control panel.html"
+  status = 200
+
+[[redirects]]
+  from = "/login"
+  to = "/admin-login.html"
+  status = 200
+
+[[redirects]]
+  from = "/"
+  to = "/landing.html"
+  status = 200
+
+# Headers for security and performance
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Environment variables for production
+[context.production.environment]
+  NODE_ENV = "production"
+
+# Branch-specific settings
+[context.branch-deploy]
+  command = ""
+
+# Error page
+[[redirects]]
+  from = "/*"
+  to = "/landing.html"
+  status = 404
