@@ -1,223 +1,36 @@
-# نظام إدارة العيادة مع قاعدة البيانات
-## Clinic Management System with Database
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-هذا دليل شامل لتثبيت وتشغيل نظام إدارة العيادة مع قاعدة بيانات حقيقية.
+## Getting Started
 
----
+First, run the development server:
 
-## 📋 **المتطلبات الأساسية**
-
-### 1. تثبيت Node.js
-- قم بتحميل Node.js من: https://nodejs.org/
-- اختر النسخة LTS (الموصى بها)
-- تأكد من التثبيت بفتح Terminal/CMD وكتابة:
-```bash
-node --version
-npm --version
-```
-
-### 2. تثبيت محرر النصوص (اختياري)
-- Visual Studio Code: https://code.visualstudio.com/
-- أو أي محرر آخر تفضله
-
----
-
-## 🚀 **خطوات التثبيت**
-
-### الخطوة 1: تثبيت التبعيات
-افتح Terminal/Command Prompt في مجلد المشروع وقم بتشغيل:
-
-```bash
-npm install
-```
-
-هذا سيقوم بتثبيت:
-- Express.js (خادم الويب)
-- SQLite3 (قاعدة البيانات)
-- bcrypt (تشفير كلمات المرور)
-- jsonwebtoken (المصادقة)
-- cors (السماح بطلبات من مصادر مختلفة)
-
-### الخطوة 2: تشغيل الخادم
-```bash
-npm start
-```
-
-أو للتطوير مع إعادة التشغيل التلقائي:
 ```bash
 npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
 ```
 
-### الخطوة 3: فتح الموقع
-افتح متصفح الويب واذهب إلى:
-```
-http://localhost:3000
-```
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
----
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-## 🔐 **بيانات تسجيل الدخول الافتراضية**
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-عند التشغيل لأول مرة، سيتم إنشاء حساب مدير افتراضي:
-- **البريد الإلكتروني**: `admin@clinic.com`
-- **كلمة المرور**: `admin123`
+## Learn More
 
-⚠️ **مهم**: غيّر كلمة المرور فور تسجيل الدخول لأول مرة!
+To learn more about Next.js, take a look at the following resources:
 
----
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-## 📊 **ميزات قاعدة البيانات**
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-### 1. الجداول المنشأة تلقائياً:
-- **المستخدمون** (users) - حسابات النظام
-- **المرضى** (patients) - بيانات المرضى
-- **الأطباء** (doctors) - بيانات الأطباء
-- **المواعيد** (appointments) - مواعيد العيادة
-- **الفواتير** (invoices) - الفواتير والدفعات
-- **الأدوية** (drugs) - مخزون الصيدلية
-- **السجلات الطبية** (medical_records) - التاريخ الطبي
-- **الوصفات الطبية** (prescriptions) - الوصفات
-- **نتائج المختبر** (lab_results) - نتائج الفحوصات
-- **الإعدادات** (settings) - إعدادات العيادة
+## Deploy on Vercel
 
-### 2. الحماية والأمان:
-- تشفير كلمات المرور باستخدام bcrypt
-- نظام JWT للمصادقة
-- فصل البيانات بين المستخدمين
-- حماية من SQL Injection
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-### 3. النسخ الاحتياطي:
-- تصدير البيانات بصيغة JSON
-- إمكانية استعادة البيانات
-- نسخ احتياطية تلقائية
-
----
-
-## 🌐 **رفع الموقع على الإنترنت**
-
-### الخيار 1: Heroku (مجاني)
-1. أنشئ حساب على https://heroku.com/
-2. ثبت Heroku CLI
-3. في مجلد المشروع:
-```bash
-heroku create your-clinic-name
-git add .
-git commit -m "Initial deployment"
-git push heroku main
-```
-
-### الخيار 2: Railway (مجاني)
-1. أنشئ حساب على https://railway.app/
-2. اربط مستودع GitHub الخاص بك
-3. Railway سيكتشف ويرفع المشروع تلقائياً
-
-### الخيار 3: استضافة مشتركة
-1. تأكد أن المضيف يدعم Node.js
-2. ارفع جميع الملفات
-3. شغل `npm install` على الخادم
-4. شغل `npm start`
-
----
-
-## 🔧 **إعدادات متقدمة**
-
-### تغيير منفذ الخادم:
-```bash
-PORT=8080 npm start
-```
-
-### تخصيص قاعدة البيانات:
-عدّل في `server.js`:
-```javascript
-const db = new sqlite3.Database('./clinic.db');
-```
-
-### إضافة HTTPS:
-```javascript
-const https = require('https');
-const fs = require('fs');
-
-const options = {
-  key: fs.readFileSync('private-key.pem'),
-  cert: fs.readFileSync('certificate.pem')
-};
-
-https.createServer(options, app).listen(443);
-```
-
----
-
-## 📱 **دعم الهواتف المحمولة**
-
-النظام مُحسّن بالكامل للعمل على:
-- أجهزة iPhone (Safari)
-- أجهزة Android (Chrome)
-- أجهزة iPad
-- جميع أحجام الشاشات
-
----
-
-## 🐛 **استكشاف الأخطاء**
-
-### خطأ: "port already in use"
-```bash
-npx kill-port 3000
-# أو
-lsof -ti:3000 | xargs kill
-```
-
-### خطأ: "Cannot find module"
-```bash
-rm -rf node_modules
-npm install
-```
-
-### قاعدة البيانات تالفة:
-احذف ملف `clinic.db` وأعد تشغيل الخادم لإنشائها من جديد.
-
----
-
-## 🔄 **التحديثات والصيانة**
-
-### تحديث التبعيات:
-```bash
-npm update
-```
-
-### نسخة احتياطية من قاعدة البيانات:
-```bash
-cp clinic.db clinic_backup_$(date +%Y%m%d).db
-```
-
-### مراقبة الأداء:
-استخدم أدوات مثل:
-- PM2 لإدارة العمليات
-- nginx كوكيل عكسي
-- Let's Encrypt للشهادات المجانية
-
----
-
-## 📞 **الدعم الفني**
-
-إذا واجهت أي مشاكل:
-1. تحقق من وحدة التحكم (Console) في المتصفح
-2. راجع سجل الخادم (Server logs)
-3. تأكد من تثبيت جميع التبعيات بشكل صحيح
-
----
-
-## 🎉 **تم!**
-
-الآن لديك نظام إدارة عيادة كامل مع قاعدة بيانات حقيقية!
-
-**الميزات الجديدة:**
-✅ قاعدة بيانات SQLite مدمجة
-✅ نظام مصادقة آمن
-✅ API متكامل لجميع العمليات
-✅ نسخ احتياطية تلقائية
-✅ دعم متعدد المستخدمين
-✅ واجهة ويب سريعة الاستجابة
-✅ ذكاء اصطناعي متطور
-✅ تحسينات الهواتف المحمولة
-
-**جاهز للاستخدام الإنتاجي!** 🚀
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
